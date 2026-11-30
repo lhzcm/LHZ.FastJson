@@ -4,7 +4,9 @@
 
 This document records important changes to LHZ.FastJson.
 
-## Unreleased
+## 3.0.1 - 2026-11-30
+
+This release reads indented JSON, makes every exception follow one model (a single hierarchy, English messages with the position, no leaked framework exceptions), and adds a large set of tests.
 
 ### Breaking changes
 
@@ -18,7 +20,6 @@ This document records important changes to LHZ.FastJson.
 
 - Typed deserialization (`JsonConvert.Deserialize<T>`) now accepts whitespace after scalar values (numbers, strings, booleans, `null`, `DateTime`) before the next `,`, `}` or `]`, so indented (pretty-printed) JSON can be read. Previously only whitespace before a value was accepted, and input such as `{"a":1 ,"b":2}` or `{\n  "a": 1\n}` failed with `JsonReadException`. Missing commas (`[1 2]`) and unfinished input that ends in whitespace are still rejected.
 - Input that ends in the middle of a token now always throws `JsonReadException` instead of `IndexOutOfRangeException`: a property name at the end of the input (`{"a"`), a trailing comma before a property name (`{"a":1,`), and a string cut inside an escape sequence (`"abc\` or `"\u12`).
-
 - Dictionary keys of numeric types are converted with the invariant culture, so `{"1.5":1}` works for `Dictionary<double, T>` under cultures that use a comma as the decimal separator.
 - `JsonReader` with a null or empty string throws `ArgumentNullException` with a proper parameter name and message (the message used to be passed as the parameter name).
 - The error for an unexpected character after an object value said that `:` or `}` was expected; it now says `,` or `}`.

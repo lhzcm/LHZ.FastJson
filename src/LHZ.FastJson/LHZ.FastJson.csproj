@@ -3,13 +3,13 @@
     <TARGETFRAMEWORKS>NET40;NET45;NET46;NETSTANDARD2.0;NET5;NET6</TARGETFRAMEWORKS>
     <!--<TargetFramework>NETSTANDARD2.0</TargetFramework>-->
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <Authors>LHZ</Authors>
     <Description>Lightweight and convenient tool for JSON serialization and deserialization</Description>
     <PackageIcon>logo.png</PackageIcon>
     <RepositoryType>Git</RepositoryType>
     <RepositoryUrl>https://github.com/lhzcm/LHZ.FastJson</RepositoryUrl>
-    <PackageReleaseNotes>3.0.0 (breaking): custom converters were removed (IJsonCustomConverter, JsonCustomConvert&lt;T&gt;, JsonCustomConvertItem, JsonCustomConverterException and every overload that accepted converters) to keep the library small and the conversion path lean; serialization now compiles a strongly typed delegate per type, so nullable value-type properties are no longer boxed; CaseStyle moved to the LHZ.FastJson.Enum namespace; serializing a collection that contains itself now throws a general exception instead of InvalidOperationException.</PackageReleaseNotes>
+    <PackageReleaseNotes>3.0.1: indented JSON can now be deserialized (whitespace after numbers, strings, booleans and null was rejected) and truncated input always throws JsonReadException; exceptions follow one model: new JsonSerializationException, JsonDirectDeserializationException derives from JsonDeserializationException, value conversion failures are reported as JsonDeserializationException instead of OverflowException/FormatException/ArgumentException, and all exception messages are English with the position (code that matched on message text or caught a bare System.Exception must be updated). See CHANGELOG.md for details.</PackageReleaseNotes>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <PackageReadmeFile>README.md</PackageReadmeFile>
