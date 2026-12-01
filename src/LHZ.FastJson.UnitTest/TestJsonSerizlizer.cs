@@ -23,7 +23,7 @@ namespace LHZ.FastJson.UnitTest
         public void TestNull()
         {
             object testObj = null;
-            string obj = (new JsonSerializer(testObj)).Serialize();
+            string obj = (new JsonSerializer()).Serialize(testObj);
             ClassicAssert.IsTrue(obj == "null");
 
             var _nullableWithNullsJson = JsonConvert.Serialize(new NullableModel());
@@ -47,7 +47,7 @@ namespace LHZ.FastJson.UnitTest
             testObj.Add(new TestObj() { Name = "test9", Age = 11, Height = 20.443f });
             string obj = null;
             for (int i = 0; i < 10000; i++)
-                obj = (new JsonSerializer(testObj)).Serialize();
+                obj = (new JsonSerializer()).Serialize(testObj);
             ClassicAssert.IsTrue(obj != null);
         }
 
@@ -61,7 +61,7 @@ namespace LHZ.FastJson.UnitTest
             TestObj testObj2 = new TestObj();
             testObj.Obj = testObj2;
             testObj2.Obj = testObj;
-            var ex = Assert.Throws<JsonSerializationException>(() => (new JsonSerializer(testObj)).Serialize());
+            var ex = Assert.Throws<JsonSerializationException>(() => (new JsonSerializer()).Serialize(testObj));
             Assert.That(ex.Message, Does.Contain("circular reference"));
             Assert.That(ex.SerializedType, Is.EqualTo(typeof(TestObj)));
         }
@@ -75,7 +75,7 @@ namespace LHZ.FastJson.UnitTest
             Dictionary<string, object> testObj = new Dictionary<string, object>();
             testObj.Add("test1", new { Name = "test1", Age = 18 });
             testObj.Add("test2", new { Name = "test2", IsTeacher = true });
-            string obj = (new JsonSerializer(testObj)).Serialize();
+            string obj = (new JsonSerializer()).Serialize(testObj);
             ClassicAssert.IsTrue(obj != null);
         }
         /// <summary>
@@ -86,16 +86,16 @@ namespace LHZ.FastJson.UnitTest
         {
             string testObj = "test\\\"\\\\tal";
 
-            string obj = (new JsonSerializer(testObj)).Serialize();
+            string obj = (new JsonSerializer()).Serialize(testObj);
             ClassicAssert.IsTrue("\"test\\\\\\\"\\\\\\\\tal\"" == obj);
 
             testObj = null;
-            obj = (new JsonSerializer(testObj)).Serialize();
+            obj = (new JsonSerializer()).Serialize(testObj);
             ClassicAssert.AreEqual(obj, "null");
 
 
             testObj = "";
-            obj = (new JsonSerializer(testObj)).Serialize();
+            obj = (new JsonSerializer()).Serialize(testObj);
             ClassicAssert.AreEqual(obj, "\"\"");
 
         }
@@ -107,11 +107,11 @@ namespace LHZ.FastJson.UnitTest
         public void TestNullable()
         {
             int? testObj = null;
-            string obj = (new JsonSerializer(testObj)).Serialize();
+            string obj = (new JsonSerializer()).Serialize(testObj);
             ClassicAssert.AreEqual(obj, "null");
 
             testObj = 12;
-            obj = (new JsonSerializer(testObj)).Serialize();
+            obj = (new JsonSerializer()).Serialize(testObj);
             ClassicAssert.AreEqual(obj, "12");
         }
 
@@ -122,7 +122,7 @@ namespace LHZ.FastJson.UnitTest
         public void TestEmptyObject()
         {
             object obj = new object();
-            string objson = (new JsonSerializer(obj)).Serialize();
+            string objson = (new JsonSerializer()).Serialize(obj);
             ClassicAssert.AreEqual("{}", objson);
         }
 
@@ -134,10 +134,10 @@ namespace LHZ.FastJson.UnitTest
         public void TestEmptyArray()
         {
             List<object> list = new List<object>();
-            string listjson = (new JsonSerializer(list)).Serialize();
+            string listjson = (new JsonSerializer()).Serialize(list);
             ClassicAssert.AreEqual("[]", listjson);
 
-            listjson = (new JsonSerializer(new int[0])).Serialize();
+            listjson = (new JsonSerializer()).Serialize(new int[0]);
             ClassicAssert.AreEqual("[]", listjson);
         }
 
@@ -158,7 +158,7 @@ namespace LHZ.FastJson.UnitTest
         public void TestStruct()
         {
             TestStructObj structObj = new TestStructObj() { Name = "test2", Age = 10, Height = 170, Obj = null };
-            string structjson = (new JsonSerializer(structObj)).Serialize();
+            string structjson = (new JsonSerializer()).Serialize(structObj);
             ClassicAssert.AreEqual(structjson, "{\"Name\":\"test2\",\"Age\":10,\"Height\":170,\"Obj\":null}");
         }
         /// <summary>
@@ -270,10 +270,10 @@ namespace LHZ.FastJson.UnitTest
         [Test]
         public void TestEnumSerializeInContainers()
         {
-            ClassicAssert.AreEqual("1", new JsonSerializer(SerializeColor.Green).Serialize());
-            ClassicAssert.AreEqual("[0,1]", new JsonSerializer(new List<SerializeColor> { SerializeColor.Red, SerializeColor.Green }).Serialize());
-            ClassicAssert.AreEqual("{\"Value\":1}", new JsonSerializer(new SerializeObjectHolder { Value = SerializeColor.Green }).Serialize());
-            ClassicAssert.AreEqual("{\"a\":1}", new JsonSerializer(new Dictionary<string, SerializeColor> { { "a", SerializeColor.Green } }).Serialize());
+            ClassicAssert.AreEqual("1", new JsonSerializer().Serialize(SerializeColor.Green));
+            ClassicAssert.AreEqual("[0,1]", new JsonSerializer().Serialize(new List<SerializeColor> { SerializeColor.Red, SerializeColor.Green }));
+            ClassicAssert.AreEqual("{\"Value\":1}", new JsonSerializer().Serialize(new SerializeObjectHolder { Value = SerializeColor.Green }));
+            ClassicAssert.AreEqual("{\"a\":1}", new JsonSerializer().Serialize(new Dictionary<string, SerializeColor> { { "a", SerializeColor.Green } }));
         }
 
         /// <summary>
@@ -286,7 +286,7 @@ namespace LHZ.FastJson.UnitTest
             money.AddJsonProperty("amount", new JsonNumber(12.5));
             money.AddJsonProperty("currency", new JsonString("CNY"));
 
-            ClassicAssert.AreEqual("{\"Value\":{\"amount\":12.5,\"currency\":\"CNY\"}}", new JsonSerializer(new SerializeObjectHolder { Value = money }).Serialize());
+            ClassicAssert.AreEqual("{\"Value\":{\"amount\":12.5,\"currency\":\"CNY\"}}", new JsonSerializer().Serialize(new SerializeObjectHolder { Value = money }));
         }
 
         /// <summary>
@@ -317,7 +317,7 @@ namespace LHZ.FastJson.UnitTest
                 Name = name,
                 Age = 10
             };
-            var jsonStr = (new JsonSerializer(testObj)).Serialize();
+            var jsonStr = (new JsonSerializer()).Serialize(testObj);
             var jsonObj = (new JsonReader(jsonStr)).JsonRead();
             ClassicAssert.AreEqual(jsonObj["studentName"].Value, name);
         }

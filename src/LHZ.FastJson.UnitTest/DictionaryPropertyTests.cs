@@ -61,7 +61,7 @@ namespace LHZ.FastJson.UnitTest
                 Missing = null
             };
 
-            var json = new JsonSerializer(dto).Serialize();
+            var json = new JsonSerializer().Serialize(dto);
 
             Assert.AreEqual(
                 "{\"Concrete\":{\"k\":1},\"GenericInterface\":{\"k\":1},\"ReadOnlyInterface\":{\"k\":1},\"NonGeneric\":{\"k\":1},\"Empty\":{},\"Missing\":null}",
@@ -74,8 +74,8 @@ namespace LHZ.FastJson.UnitTest
         [Test]
         public void DictionaryInterfaceRootIsObject()
         {
-            Assert.AreEqual("{\"k\":1}", new JsonSerializer((IDictionary<string, int>)PairsValue()).Serialize());
-            Assert.AreEqual("{\"k\":1}", new JsonSerializer((IReadOnlyDictionary<string, int>)PairsValue()).Serialize());
+            Assert.AreEqual("{\"k\":1}", new JsonSerializer().Serialize((IDictionary<string, int>)PairsValue()));
+            Assert.AreEqual("{\"k\":1}", new JsonSerializer().Serialize((IReadOnlyDictionary<string, int>)PairsValue()));
         }
 
         /// <summary>
@@ -86,7 +86,7 @@ namespace LHZ.FastJson.UnitTest
         {
             var dto = new IntKeyDto { Values = new Dictionary<int, string> { [7] = "seven" } };
 
-            Assert.AreEqual("{\"Values\":{\"7\":\"seven\"}}", new JsonSerializer(dto).Serialize());
+            Assert.AreEqual("{\"Values\":{\"7\":\"seven\"}}", new JsonSerializer().Serialize(dto));
         }
 
         /// <summary>
@@ -102,10 +102,10 @@ namespace LHZ.FastJson.UnitTest
                     ["a"] = new Dictionary<string, int> { ["b"] = 1 }
                 }
             };
-            Assert.AreEqual("{\"Nested\":{\"a\":{\"b\":1}}}", new JsonSerializer(nested).Serialize());
+            Assert.AreEqual("{\"Nested\":{\"a\":{\"b\":1}}}", new JsonSerializer().Serialize(nested));
 
             var subclass = new GenericSubclassDto { Values = new Pairs<int> { ["k"] = 1 } };
-            Assert.AreEqual("{\"Values\":{\"k\":1}}", new JsonSerializer(subclass).Serialize());
+            Assert.AreEqual("{\"Values\":{\"k\":1}}", new JsonSerializer().Serialize(subclass));
         }
     }
 }

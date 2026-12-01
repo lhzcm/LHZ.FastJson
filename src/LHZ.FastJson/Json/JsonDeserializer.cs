@@ -18,7 +18,7 @@ namespace LHZ.FastJson.Json
     /// Deserialization class
     /// </summary>
     /// <typeparam name="T">The class to deserialize</typeparam>
-    public class JsonDeserializer<T>
+    public sealed class JsonDeserializer<T>
     {
         private readonly JsonDirectReader _obj;
         /// <summary>

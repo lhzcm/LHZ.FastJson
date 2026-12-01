@@ -54,7 +54,7 @@ namespace LHZ.FastJson.UnitTest
         [Test]
         public void InterfaceCollectionsRoundTrip()
         {
-            var json = new JsonSerializer(Sample()).Serialize();
+            var json = new JsonSerializer().Serialize(Sample());
             var back = JsonConvert.Deserialize<CollectionsDto>(json);
 
             Assert.That(back.Dict, Is.TypeOf<Dictionary<string, int>>());
@@ -75,7 +75,7 @@ namespace LHZ.FastJson.UnitTest
             CollectionAssert.AreEqual(new[] { 1, 2 }, back.ReadOnlyList);
             CollectionAssert.AreEqual(new[] { 1, 2 }, back.Array);
 
-            Assert.AreEqual(json, new JsonSerializer(back).Serialize());
+            Assert.AreEqual(json, new JsonSerializer().Serialize(back));
         }
 
         /// <summary>
@@ -84,7 +84,7 @@ namespace LHZ.FastJson.UnitTest
         [Test]
         public void InterfaceCollectionsUseObjectAndArrayShape()
         {
-            var json = new JsonSerializer(Sample()).Serialize();
+            var json = new JsonSerializer().Serialize(Sample());
 
             StringAssert.Contains("\"Dict\":{\"a\":1}", json);
             StringAssert.Contains("\"ReadOnlyDict\":{\"a\":1}", json);

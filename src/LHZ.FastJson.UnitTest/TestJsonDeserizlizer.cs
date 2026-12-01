@@ -479,7 +479,7 @@ namespace LHZ.FastJson.UnitTest
                 Name = name,
                 Age = 10
             };
-            var jsonStr = (new JsonSerializer(testObj)).Serialize();
+            var jsonStr = new JsonSerializer().Serialize(testObj);
             var convertObj = new JsonDeserializer<JsonProptryNameAttributeTest>(jsonStr).Deserialize();
 
             ClassicAssert.AreEqual(testObj.Age, testObj.Age);

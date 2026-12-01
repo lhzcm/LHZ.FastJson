@@ -29,7 +29,7 @@ namespace LHZ.FastJson
         /// </summary>
         /// <param name="target">The target object</param>
         /// <returns>JSON string</returns>
-        public static string ToJson(this Object target)
+        public static string ToJson<T>(this T target)
         {
             return JsonConvert.Serialize(target);
         }

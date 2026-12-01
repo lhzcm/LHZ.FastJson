@@ -132,7 +132,7 @@ namespace LHZ.FastJson
         /// </summary>
         /// <param name="obj">The object to serialize</param>
         /// <returns>JSON string</returns>
-        public static string Serialize(object obj)
+        public static string Serialize<T>(T obj)
         {
             return Serialize(obj, (JsonConvertOptions)null);
         }
@@ -143,10 +143,10 @@ namespace LHZ.FastJson
         /// <param name="obj">The object to serialize</param>
         /// <param name="options">Options (null uses the defaults)</param>
         /// <returns>JSON string</returns>
-        public static string Serialize(object obj, JsonConvertOptions options)
+        public static string Serialize<T>(T obj, JsonConvertOptions options)
         {
-            JsonSerializer serializer = new JsonSerializer(obj, options);
-            return serializer.Serialize();
+            JsonSerializer serializer = new JsonSerializer(options);
+            return serializer.Serialize(obj);
         }
     }
 }

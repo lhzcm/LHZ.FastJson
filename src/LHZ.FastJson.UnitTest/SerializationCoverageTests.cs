@@ -503,10 +503,10 @@ namespace LHZ.FastJson.UnitTest
         [Test]
         public void SeparateSerializerInstancesDoNotShareState()
         {
-            var first = new LHZ.FastJson.Json.JsonSerializer(new[] { 1, 2 });
-            var second = new LHZ.FastJson.Json.JsonSerializer(new[] { 3 });
-            Assert.That(first.Serialize(), Is.EqualTo("[1,2]"));
-            Assert.That(second.Serialize(), Is.EqualTo("[3]"));
+            var first = new LHZ.FastJson.Json.JsonSerializer();
+            var second = new LHZ.FastJson.Json.JsonSerializer();
+            Assert.That(first.Serialize(new[] { 1, 2 }), Is.EqualTo("[1,2]"));
+            Assert.That(second.Serialize(new[] { 3 }), Is.EqualTo("[3]"));
         }
 
         #endregion

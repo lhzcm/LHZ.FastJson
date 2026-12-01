@@ -19,7 +19,7 @@ namespace LHZ.FastJson.Json
     /// <summary>
     /// JSON serialization class
     /// </summary>
-    public class JsonSerializer
+    public sealed class JsonSerializer
     {
         private StringBuilder _jsonStrBuilder = new StringBuilder(128);
         private Stack<object> _objStack = new Stack<object>();
@@ -58,7 +58,6 @@ namespace LHZ.FastJson.Json
         {
             _objStack.Pop();
         }
-        private object _obj;
 
         private readonly JsonConvertOptions _options;
         public JsonConvertOptions JsonConvertOptions => _options;
@@ -70,8 +69,8 @@ namespace LHZ.FastJson.Json
         /// Initialize the serializer with an object
         /// </summary>
         /// <param name="obj">Object to serialize</param>
-        public JsonSerializer(object obj)
-            : this(obj, null)
+        public JsonSerializer()
+            : this(null)
         {
         }
         /// <summary>
@@ -79,9 +78,8 @@ namespace LHZ.FastJson.Json
         /// </summary>
         /// <param name="obj">Object to serialize</param>
         /// <param name="options">Serialization options (null uses the defaults)</param>
-        public JsonSerializer(object obj, JsonConvertOptions options)
+        public JsonSerializer(JsonConvertOptions options)
         {
-            this._obj = obj;
             this._options = JsonConvertOptions.Resolve(options);
         }
 
@@ -89,14 +87,21 @@ namespace LHZ.FastJson.Json
         /// Serialization method
         /// </summary>
         /// <returns>JSON string</returns>
-        public string Serialize()
+        public string Serialize<T>(T serializeObject)
         {
-            if (_obj == null)
+            if (serializeObject == null)
             {
                 return "null";
             }
-            var del = GetSerializationAction(_obj.GetType());
-            del(this, _obj);
+            Type type = typeof(T);
+            Type realType = null;
+            if(type.IsValueType || type.IsSealed || type == (realType = serializeObject.GetType()))
+            {
+                JsonSerializerExpression<T>.Serialize(this, serializeObject);
+                return _jsonStrBuilder.ToString();
+            }
+            var del = GetSerializationAction(realType);
+            del(this, serializeObject);
             return _jsonStrBuilder.ToString();
         }
 
