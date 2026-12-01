@@ -231,7 +231,70 @@ namespace LHZ.FastJson.Json
         /// <param name="obj"></param>
         private void SerializeFloat(float obj)
         {
-            _jsonStrBuilder.Append(obj.ToString(CultureInfo.InvariantCulture));
+            _jsonStrBuilder.Append(FormatFloat(obj));
+        }
+
+#if !NET5_0_OR_GREATER
+        /// <summary>
+        /// Whether the runtime formats floating-point numbers as the shortest string that round-trips (.NET Core 3.0 and later).
+        /// .NET Framework formats double with 15 digits and float with 7 digits, which loses the last bits, and it formats
+        /// negative zero as "0". The netstandard2.0 build runs on both kinds of runtime, so this is detected once at run time.
+        /// </summary>
+        private static readonly bool ShortestRoundTripFormat = double.Epsilon.ToString(CultureInfo.InvariantCulture) == "5E-324";
+#endif
+
+        /// <summary>
+        /// Format a double so that parsing the text gives back exactly the same value.
+        /// </summary>
+        internal static string FormatDouble(double value)
+        {
+            string text = value.ToString(CultureInfo.InvariantCulture);
+#if !NET5_0_OR_GREATER
+            if (ShortestRoundTripFormat)
+            {
+                return text;
+            }
+            if (value == 0)
+            {
+                return BitConverter.DoubleToInt64Bits(value) < 0 ? "-0" : "0";
+            }
+            double parsed;
+            if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed) && parsed == value)
+            {
+                return text;
+            }
+            //15 digits were not enough: 17 significant digits always round-trip
+            return value.ToString("G17", CultureInfo.InvariantCulture);
+#else
+            return text;
+#endif
+        }
+
+        /// <summary>
+        /// Format a float so that parsing the text gives back exactly the same value.
+        /// </summary>
+        internal static string FormatFloat(float value)
+        {
+            string text = value.ToString(CultureInfo.InvariantCulture);
+#if !NET5_0_OR_GREATER
+            if (ShortestRoundTripFormat)
+            {
+                return text;
+            }
+            if (value == 0)
+            {
+                return BitConverter.DoubleToInt64Bits(value) < 0 ? "-0" : "0";
+            }
+            float parsed;
+            if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed) && parsed == value)
+            {
+                return text;
+            }
+            //7 digits were not enough: 9 significant digits always round-trip
+            return value.ToString("G9", CultureInfo.InvariantCulture);
+#else
+            return text;
+#endif
         }
 
         /// <summary>
@@ -240,7 +303,7 @@ namespace LHZ.FastJson.Json
         /// <param name="obj">Object to serialize</param>
         private void SerializeDouble(double obj)
         {
-            _jsonStrBuilder.Append(obj.ToString(CultureInfo.InvariantCulture));
+            _jsonStrBuilder.Append(FormatDouble(obj));
         }
         private void SerializeDecimal(decimal obj)
         {

@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>NET10.0</TargetFramework>
+    <!-- Each test target runs against the nearest build of the library: net10.0 -> net10.0, net8.0 -> net6.0, net48 -> net46.
+         NUnit 4 needs .NET Framework 4.6.2 or later, so the net40 / net45 builds cannot be covered by this project. -->
+    <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
+    <!-- .NET Framework tests can only run on Windows -->
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net10.0;net8.0;net48</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>

@@ -146,16 +146,36 @@ namespace LHZ.FastJson.UnitTest
         [TestCase(double.MaxValue, "1.7976931348623157E+308")]
         [TestCase(double.MinValue, "-1.7976931348623157E+308")]
         [TestCase(double.Epsilon, "5E-324")]
+        [TestCase(1.0 / 3, "0.3333333333333333")]
+        [TestCase(0.1 + 0.2, "0.30000000000000004")]
         public void DoublesUseShortestRoundTripFormat(double value, string expected)
         {
-            Assert.That(Ser(value), Is.EqualTo(expected));
+            string json = Ser(value);
+            //On every runtime the text must read back as exactly the same value
+            Assert.That(BitConverter.DoubleToInt64Bits(double.Parse(json, CultureInfo.InvariantCulture)), Is.EqualTo(BitConverter.DoubleToInt64Bits(value)), json);
+            //The exact text is only the same where the runtime formats the shortest round-trip string (.NET Core 3.0 and later)
+            if (ShortestFormat)
+            {
+                Assert.That(json, Is.EqualTo(expected));
+            }
         }
+
+        /// <summary>
+        /// .NET Framework formats double with 15 digits and float with 7 digits and writes -0 as "0";
+        /// the library compensates, so only the exact text of a few values depends on the runtime.
+        /// </summary>
+        private static readonly bool ShortestFormat = double.Epsilon.ToString(CultureInfo.InvariantCulture) == "5E-324";
 
         [Test]
         public void FloatsAndDecimalsKeepTheirPrecision()
         {
             Assert.That(Ser(0.1f), Is.EqualTo("0.1"));
-            Assert.That(Ser(float.MaxValue), Is.EqualTo("3.4028235E+38"));
+            string floatMax = Ser(float.MaxValue);
+            Assert.That(float.Parse(floatMax, CultureInfo.InvariantCulture), Is.EqualTo(float.MaxValue), floatMax);
+            if (ShortestFormat)
+            {
+                Assert.That(floatMax, Is.EqualTo("3.4028235E+38"));
+            }
             Assert.That(Ser(1.10m), Is.EqualTo("1.10"));
             Assert.That(Ser(decimal.MaxValue), Is.EqualTo("79228162514264337593543950335"));
             Assert.That(Ser(decimal.MinValue), Is.EqualTo("-79228162514264337593543950335"));

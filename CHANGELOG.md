@@ -4,6 +4,19 @@
 
 This document records important changes to LHZ.FastJson.
 
+## Unreleased
+
+### Fixes
+
+- On .NET Framework (the `net40`, `net45` and `net46` builds, and the `netstandard2.0` build when it runs on .NET Framework) `double` and `float` values did not always read back as exactly the same value: .NET Framework formats them with 15 and 7 significant digits, so many values lost their last bit, and `float.MaxValue` was written as `3.402823E+38`. A value is now written with 17 (`double`) or 9 (`float`) significant digits when the shorter text does not round-trip. .NET Core 3.0 and later already write the shortest round-trip text and are unchanged.
+- On .NET Framework `-0.0` was written as `0` and `-0` was read back as `+0`. Negative zero is now written as `-0` and read back with its sign on every runtime.
+
+### Tests
+
+- The unit tests run on .NET 10 and .NET 8, and on .NET Framework 4.8 when run on Windows (`dotnet test -f net48`). The CI workflow runs on Linux and Windows. The library's `net40`, `net45`, `net5.0` and `netstandard2.0` builds are still only compiled, not tested, because NUnit 4 needs .NET Framework 4.6.2 or later.
+- Assertions that pinned the exact text of a floating-point number now always check that the text reads back as the same value, and check the exact text only on runtimes that write the shortest round-trip form.
+- Known platform difference: a date string with an offset beyond +/-14:00 (for example `+15:00`) is rejected by the strict ISO 8601 parser, but the `DateTime.TryParse` fallback accepts it on .NET Framework (it rejects it on .NET Core).
+
 ## 3.0.1 - 2026-11-30
 
 This release reads indented JSON, makes every exception follow one model (a single hierarchy, English messages with the position, no leaked framework exceptions), and adds a large set of tests.

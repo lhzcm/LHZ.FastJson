@@ -12,14 +12,22 @@ on:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    # The tests run on .NET 10 and .NET 8 everywhere, and on .NET Framework 4.8 on Windows
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
 
     steps:
     - uses: actions/checkout@v4
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 10.0
+        dotnet-version: |
+          8.0.x
+          10.0.x
     - name: Restore dependencies
       run: dotnet restore src/LHZ.FastJson.sln
     - name: Build

@@ -408,7 +408,7 @@ namespace LHZ.FastJson.UnitTest
             Assert.That(De<double>("1.7976931348623157E+308"), Is.EqualTo(double.MaxValue));
             Assert.That(De<double>("0.12345678901234568"), Is.EqualTo(0.12345678901234568));
             Assert.That(De<double>("5E-324"), Is.EqualTo(double.Epsilon));
-            Assert.That(double.IsNegative(De<double>("-0")), Is.True);
+            Assert.That(BitConverter.DoubleToInt64Bits(De<double>("-0")) < 0, Is.True, "negative zero keeps its sign");
             Assert.That(De<float>("3.14"), Is.EqualTo(3.14f));
             Assert.That(De<float>("3.4028235E+38"), Is.EqualTo(float.MaxValue));
         }

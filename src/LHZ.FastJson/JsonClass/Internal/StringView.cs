@@ -217,12 +217,30 @@ namespace LHZ.FastJson.JsonClass.Internal
 
         public float ToSingle(IFormatProvider provider)
         {
-            return Convert.ToSingle(ToString(), provider);
+            string text = ToString();
+            float value = Convert.ToSingle(text, provider);
+#if !NET5_0_OR_GREATER
+            //.NET Framework parses "-0" as +0: keep the sign
+            if (value == 0 && text.Length > 0 && text[0] == '-')
+            {
+                return -0.0f;
+            }
+#endif
+            return value;
         }
 
         public double ToDouble(IFormatProvider provider)
         {
-            return Convert.ToDouble(ToString(), provider);
+            string text = ToString();
+            double value = Convert.ToDouble(text, provider);
+#if !NET5_0_OR_GREATER
+            //.NET Framework parses "-0" as +0: keep the sign
+            if (value == 0 && text.Length > 0 && text[0] == '-')
+            {
+                return -0.0;
+            }
+#endif
+            return value;
         }
 
         public decimal ToDecimal(IFormatProvider provider)
