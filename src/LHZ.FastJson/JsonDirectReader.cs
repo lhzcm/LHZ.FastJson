@@ -96,6 +96,7 @@ namespace LHZ.FastJson
                     case '[': return JsonType.Array;
                     case 't':
                     case 'f': return JsonType.Boolean;
+                    case '/': SkipComment(); return this.JsonType;
                     default: throw JsonExceptions.ExpectedValue(Position, currentChar);
                 }
             }
@@ -614,5 +615,51 @@ namespace LHZ.FastJson
             return obj;
         }
         public char CurrentChar => Content[Position];
+        /// <summary>
+        /// Skip comment content
+        /// </summary>
+        public void SkipComment()
+        {
+            try
+            {
+                var secondChar = Content[++Position];
+                Position++;
+                switch (secondChar)
+                {
+                    case '/':
+                        {
+                            while(Position < Length && Content[Position++] != '\n'){}
+                            break;
+                        }
+                    case '*':
+                        {
+                            bool closed = false;
+                            while(Position < Length)
+                            {
+                                if(Content[Position++] == '*' && Position < Length && Content[Position++] == '/')
+                                {
+                                    closed = true;
+                                    break;
+                                }
+                            }
+                            if(!closed)
+                            {
+                                throw JsonExceptions.UnterminatedString(Position);
+                            }
+                            break;
+                        }
+                    default: throw JsonExceptions.ExpectedValue(Position, Content[Position]);
+                }
+            }
+            catch(JsonReadException)
+            {
+                throw;
+            }
+            catch(Exception ex)
+            {
+                throw JsonExceptions.SkipCommentException(Position, ex);
+            }
+            SkipWhitespace();
+        }
     }
 }

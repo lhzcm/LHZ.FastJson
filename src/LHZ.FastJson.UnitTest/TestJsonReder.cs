@@ -254,5 +254,234 @@ namespace LHZ.FastJson.UnitTest
             ClassicAssert.AreEqual(jsonObj.Type, JsonType.Array);
             ClassicAssert.AreEqual(((JsonArray)jsonObj).Length, 3);
         }
+
+        #region SkipComment Tests
+
+        /// <summary>
+        /// 验证单行注释跳过功能
+        /// </summary>
+        [Test]
+        public void JsonRead_WithSingleLineComment()
+        {
+            string json = "// This is a comment\n42";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Number, result.Type);
+            ClassicAssert.AreEqual("42", result.Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证多行注释跳过功能
+        /// </summary>
+        [Test]
+        public void JsonRead_WithMultiLineComment()
+        {
+            string json = "/* This is a\nmulti-line comment */\"hello\"";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.String, result.Type);
+            ClassicAssert.AreEqual("hello", result.Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证对象前的单行注释
+        /// </summary>
+        [Test]
+        public void JsonRead_ObjectWithSingleLineComment()
+        {
+            string json = "// Comment before object\n{\"name\":\"test\"}";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Content, result.Type);
+            ClassicAssert.AreEqual("test", result["name"].Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证对象前的多行注释
+        /// </summary>
+        [Test]
+        public void JsonRead_ObjectWithMultiLineComment()
+        {
+            string json = "/* Multi-line\ncomment */{\"id\":123}";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Content, result.Type);
+            ClassicAssert.AreEqual("123", result["id"].Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证数组前的注释
+        /// </summary>
+        [Test]
+        public void JsonRead_ArrayWithComment()
+        {
+            string json = "// Array comment\n[1, 2, 3]";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Array, result.Type);
+            var array = (JsonArray)result;
+            ClassicAssert.AreEqual(3, array.Length);
+            ClassicAssert.AreEqual("1", array[0].Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证布尔值前的注释
+        /// </summary>
+        [Test]
+        public void JsonRead_BooleanWithComment()
+        {
+            string json = "/* comment */true";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Boolean, result.Type);
+            ClassicAssert.AreEqual(true, result.Value);
+        }
+
+        /// <summary>
+        /// 验证null值前的注释
+        /// </summary>
+        [Test]
+        public void JsonRead_NullWithComment()
+        {
+            string json = "// null value\nnull";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Null, result.Type);
+            ClassicAssert.IsNull(result.Value);
+        }
+
+        /// <summary>
+        /// 验证空单行注释
+        /// </summary>
+        [Test]
+        public void JsonRead_WithEmptySingleLineComment()
+        {
+            string json = "//\n123";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Number, result.Type);
+            ClassicAssert.AreEqual("123", result.Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证空多行注释
+        /// </summary>
+        [Test]
+        public void JsonRead_WithEmptyMultiLineComment()
+        {
+            string json = "/**/456";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Number, result.Type);
+            ClassicAssert.AreEqual("456", result.Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证多行注释中包含星号
+        /// </summary>
+        [Test]
+        public void JsonRead_MultiLineCommentWithAsterisks()
+        {
+            string json = "/* comment * with * asterisks */false";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Boolean, result.Type);
+            ClassicAssert.AreEqual(false, result.Value);
+        }
+
+        /// <summary>
+        /// 验证连续斜杠注释
+        /// </summary>
+        [Test]
+        public void JsonRead_ConsecutiveSlashes()
+        {
+            string json = "/// triple slash\n\"text\"";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.String, result.Type);
+            ClassicAssert.AreEqual("text", result.Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证注释后的空白字符
+        /// </summary>
+        [Test]
+        public void JsonRead_CommentWithTrailingWhitespace()
+        {
+            string json = "// comment\n   \t  789";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Number, result.Type);
+            ClassicAssert.AreEqual("789", result.Value.ToString());
+        }
+
+        /// <summary>
+        /// 验证单行注释无换行符
+        /// </summary>
+        [Test]
+        public void JsonRead_SingleLineCommentWithoutNewline_ThrowsException()
+        {
+            string json = "// comment without newline";
+            JsonReader reader = new JsonReader(json);
+            Assert.Throws<JsonReadException>(() => reader.JsonRead());
+        }
+
+        /// <summary>
+        /// 验证未闭合的多行注释抛出异常
+        /// </summary>
+        [Test]
+        public void JsonRead_UnclosedMultiLineComment_ThrowsException()
+        {
+            string json = "/* unclosed comment";
+            JsonReader reader = new JsonReader(json);
+            Assert.Throws<JsonReadException>(() => reader.JsonRead());
+        }
+
+        /// <summary>
+        /// 验证无效的注释格式抛出异常
+        /// </summary>
+        [Test]
+        public void JsonRead_InvalidCommentFormat_ThrowsException()
+        {
+            string json = "/invalid";
+            JsonReader reader = new JsonReader(json);
+            Assert.Throws<JsonReadException>(() => reader.JsonRead());
+        }
+
+        /// <summary>
+        /// 验证复杂JSON中的注释
+        /// </summary>
+        [Test]
+        public void JsonRead_ComplexJsonWithComments()
+        {
+            string json = @"// Top level comment
+{
+    ""name"": ""LHZ"",
+    ""age"": 30,
+    ""active"": true
+}";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Content, result.Type);
+            ClassicAssert.AreEqual("LHZ", result["name"].Value.ToString());
+            ClassicAssert.AreEqual("30", result["age"].Value.ToString());
+            ClassicAssert.AreEqual(true, result["active"].Value);
+        }
+
+        /// <summary>
+        /// 验证嵌套对象前的注释
+        /// </summary>
+        [Test]
+        public void JsonRead_NestedObjectWithComment()
+        {
+            string json = "/* outer comment */{\"outer\":/* inner comment */{\"inner\":1}}";
+            JsonReader reader = new JsonReader(json);
+            var result = reader.JsonRead();
+            ClassicAssert.AreEqual(JsonType.Content, result.Type);
+            ClassicAssert.IsNotNull(result["outer"]);
+            ClassicAssert.AreEqual(JsonType.Content, result["outer"].Type);
+        }
+
+        #endregion
     }
 }

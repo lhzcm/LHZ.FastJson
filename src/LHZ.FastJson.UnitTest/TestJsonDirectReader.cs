@@ -385,6 +385,201 @@ public class TestJsonDirectReader
 
     #endregion
 
+    #region SkipComment
+
+    /// <summary>
+    /// Verify SkipComment correctly skips single-line comments.
+    /// </summary>
+    [Test]
+    public void SkipComment_SingleLineComment()
+    {
+        var reader = CreateReader("// this is a comment\n42");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.AreEqual('4', GetProp<char>(reader, "CurrentChar"));
+        ClassicAssert.AreEqual("42", Invoke<object>(reader, "ReadNumber").ToString());
+    }
+
+    /// <summary>
+    /// Verify SkipComment correctly skips multi-line comments.
+    /// </summary>
+    [Test]
+    public void SkipComment_MultiLineComment()
+    {
+        var reader = CreateReader("/* this is a \nmulti-line comment */42");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.AreEqual('4', GetProp<char>(reader, "CurrentChar"));
+        ClassicAssert.AreEqual("42", Invoke<object>(reader, "ReadNumber").ToString());
+    }
+
+    /// <summary>
+    /// Verify SkipComment handles single-line comment at end of content.
+    /// </summary>
+    [Test]
+    public void SkipComment_SingleLineCommentAtEnd()
+    {
+        var reader = CreateReader("// comment at end");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.IsTrue(GetProp<bool>(reader, "IsReadEnd"));
+    }
+
+    /// <summary>
+    /// Verify SkipComment handles multi-line comment at end of content.
+    /// </summary>
+    [Test]
+    public void SkipComment_MultiLineCommentAtEnd()
+    {
+        var reader = CreateReader("/* comment at end */");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.IsTrue(GetProp<bool>(reader, "IsReadEnd"));
+    }
+
+    /// <summary>
+    /// Verify SkipComment skips whitespace after comment.
+    /// </summary>
+    [Test]
+    public void SkipComment_SkipsWhitespaceAfterComment()
+    {
+        var reader = CreateReader("// comment\n   \t  42");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.AreEqual('4', GetProp<char>(reader, "CurrentChar"));
+    }
+
+    /// <summary>
+    /// Verify JsonType automatically skips comments when detecting type.
+    /// </summary>
+    [Test]
+    public void JsonType_SkipsComment()
+    {
+        var reader = CreateReader("// this is a comment\n42");
+        ClassicAssert.AreEqual(JsonType.Number, GetProp<JsonType>(reader, "JsonType"));
+        ClassicAssert.AreEqual("42", Invoke<object>(reader, "ReadNumber").ToString());
+    }
+
+    /// <summary>
+    /// Verify JsonType skips multi-line comments before detecting type.
+    /// </summary>
+    [Test]
+    public void JsonType_SkipsMultiLineComment()
+    {
+        var reader = CreateReader("/* comment */\"hello\"");
+        ClassicAssert.AreEqual(JsonType.String, GetProp<JsonType>(reader, "JsonType"));
+        ClassicAssert.AreEqual("hello", Invoke<string>(reader, "ReadString"));
+    }
+
+    /// <summary>
+    /// Verify SkipComment handles single-line comment without newline.
+    /// </summary>
+    [Test]
+    public void SkipComment_SingleLineCommentWithoutNewline()
+    {
+        var reader = CreateReader("// comment without newline");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.IsTrue(GetProp<bool>(reader, "IsReadEnd"));
+    }
+
+    /// <summary>
+    /// Verify SkipComment handles multi-line comment with asterisks in content.
+    /// </summary>
+    [Test]
+    public void SkipComment_MultiLineCommentWithAsterisks()
+    {
+        var reader = CreateReader("/* comment * with * asterisks */true");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.AreEqual('t', GetProp<char>(reader, "CurrentChar"));
+        ClassicAssert.IsTrue(Invoke<bool>(reader, "ReadBoolean"));
+    }
+
+    /// <summary>
+    /// Verify SkipComment handles multiple consecutive slashes in single-line comment.
+    /// </summary>
+    [Test]
+    public void SkipComment_ConsecutiveSlashesInComment()
+    {
+        var reader = CreateReader("/// triple slash comment\nfalse");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.AreEqual('f', GetProp<char>(reader, "CurrentChar"));
+        ClassicAssert.IsFalse(Invoke<bool>(reader, "ReadBoolean"));
+    }
+
+    /// <summary>
+    /// Verify SkipComment throws when comment is unclosed (multi-line).
+    /// </summary>
+    [Test]
+    public void SkipComment_UnclosedMultiLineComment_Throws()
+    {
+        var reader = CreateReader("/* unclosed comment");
+        Assert.Throws<TargetInvocationException>(() => InvokeVoid(reader, "SkipComment"));
+    }
+
+    /// <summary>
+    /// Verify SkipComment throws for invalid comment start (not // or /*).
+    /// </summary>
+    [Test]
+    public void SkipComment_InvalidCommentFormat_Throws()
+    {
+        var reader = CreateReader("/invalid");
+        Assert.Throws<TargetInvocationException>(() => InvokeVoid(reader, "SkipComment"));
+    }
+
+    /// <summary>
+    /// Verify integration: deserialize JSON with single-line comments.
+    /// </summary>
+    [Test]
+    public void Integration_DeserializeWithSingleLineComment()
+    {
+        var json = "// This is a comment\n{\"Id\":1,\"Name\":\"LHZ\"}";
+        var obj = JsonConvert.Deserialize<TestObjClass>(json);
+        ClassicAssert.AreEqual(1, obj.Id);
+        ClassicAssert.AreEqual("LHZ", obj.Name);
+    }
+
+    /// <summary>
+    /// Verify integration: deserialize JSON with multi-line comments.
+    /// </summary>
+    [Test]
+    public void Integration_DeserializeWithMultiLineComment()
+    {
+        var json = "/* This is a\nmulti-line comment */{\"Id\":2,\"Name\":\"Test\"}";
+        var obj = JsonConvert.Deserialize<TestObjClass>(json);
+        ClassicAssert.AreEqual(2, obj.Id);
+        ClassicAssert.AreEqual("Test", obj.Name);
+    }
+
+    /// <summary>
+    /// Verify integration: deserialize JSON with comments in array.
+    /// </summary>
+    [Test]
+    public void Integration_DeserializeArrayWithComments()
+    {
+        var json = "// array of numbers\n[1, /* middle comment */ 2, 3]";
+        var arr = JsonConvert.Deserialize<int[]>(json);
+        ClassicAssert.AreEqual(new[] { 1, 2, 3 }, arr);
+    }
+
+    /// <summary>
+    /// Verify SkipComment handles empty single-line comment.
+    /// </summary>
+    [Test]
+    public void SkipComment_EmptySingleLineComment()
+    {
+        var reader = CreateReader("//\n42");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.AreEqual('4', GetProp<char>(reader, "CurrentChar"));
+    }
+
+    /// <summary>
+    /// Verify SkipComment handles empty multi-line comment.
+    /// </summary>
+    [Test]
+    public void SkipComment_EmptyMultiLineComment()
+    {
+        var reader = CreateReader("/**/42");
+        InvokeVoid(reader, "SkipComment");
+        ClassicAssert.AreEqual('4', GetProp<char>(reader, "CurrentChar"));
+    }
+
+    #endregion
+
     #region ReadJsonPropertyName
 
     /// <summary>

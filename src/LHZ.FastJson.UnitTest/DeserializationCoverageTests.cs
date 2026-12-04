@@ -796,7 +796,7 @@ namespace LHZ.FastJson.UnitTest
         [TestCase("{'Ok':tru}")]
         [TestCase("{'Name':nul}")]
         [TestCase("{'Ok':TRUE}")]
-        [TestCase("/* c */{'Id':1}")]
+        [TestCase("{'Id'/* c */:1}")]
         public void MalformedObjectsAreRejected(string json)
         {
             AssertRejected<Item>(json);

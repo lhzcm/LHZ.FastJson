@@ -165,36 +165,33 @@ namespace LHZ.FastJson
         private JsonClass.JsonObject GetJsonObject(int depth)
         {
             SkipWhitespace();
-            if (*_curPoint == '{')
+            switch (*_curPoint)
             {
-                return GetJsonContent(depth + 1);
+                case '{': return GetJsonContent(depth + 1);
+                case '"': return GetJsonString();
+                case '0':
+                case '1':
+                case '2':
+                case '3':
+                case '4':
+                case '5':
+                case '6':
+                case '7':
+                case '8':
+                case '9':
+                case '-':
+                case '+': return GetJsonNumber();
+                case 'n': return GetJsonNull();
+                case '[': return GetJsonArray(depth + 1);
+                case 't': 
+                case 'f': return GetJsonBoolean();
+                case '/': SkipComment(); return GetJsonObject(depth);
+                default:
+                    {
+                        int index = (int)(_curPoint - _startPoint);
+                        throw _curPoint >= _endPoint ? JsonExceptions.UnexpectedEnd(index) : JsonExceptions.ExpectedValue(index, *_curPoint);
+                    }
             }
-            else if (*_curPoint == '"')
-            {
-                return GetJsonString();
-            }
-            else if ((*_curPoint >= '0' && *_curPoint <= '9') || *_curPoint == '-')
-            {
-                return GetJsonNumber();
-            }
-            else if (*_curPoint == 'n')
-            {
-                return GetJsonNull();
-            }
-            else if (*_curPoint == '[')
-            {
-                return GetJsonArray(depth + 1);
-            }
-            else if (*_curPoint == 't' || *_curPoint == 'f')
-            {
-                return GetJsonBoolean();
-            }
-            else
-            {
-                int index = (int)(_curPoint - _startPoint);
-                throw _curPoint >= _endPoint ? JsonExceptions.UnexpectedEnd(index) : JsonExceptions.ExpectedValue(index, *_curPoint);
-            }
-
         }
         /// <summary>
         /// Skip whitespace characters
@@ -589,6 +586,49 @@ namespace LHZ.FastJson
             }
             MoveNext(1);
             return jsonArray;
+        }
+        private void SkipComment()
+        {
+             try
+            {
+                var secondChar = *++_curPoint;
+                _curPoint++;
+                switch (secondChar)
+                {
+                    case '/':
+                        {
+                            while(_curPoint <= _endPoint && *_curPoint++ != '\n'){}
+                            break;
+                        }
+                    case '*':
+                        {
+                            bool closed = false;
+                            while(_curPoint <= _endPoint)
+                            {
+                                if(*_curPoint++ == '*' && _curPoint <= _endPoint && *_curPoint++ == '/')
+                                {
+                                    closed = true;
+                                    break;
+                                }
+                            }
+                            if(!closed)
+                            {
+                                throw JsonExceptions.UnterminatedString((int)(_curPoint - _startPoint));
+                            }
+                            break;
+                        }
+                    default: throw JsonExceptions.ExpectedValue((int)(_curPoint - _startPoint), *_curPoint);
+                }
+            }
+            catch(JsonReadException)
+            {
+                throw;
+            }
+            catch(Exception ex)
+            {
+                throw JsonExceptions.SkipCommentException((int)(_curPoint - _startPoint), ex);
+            }
+            SkipWhitespace();
         }
     }
 }

@@ -211,6 +211,11 @@ namespace LHZ.FastJson.Exceptions
             return new JsonReadException(position, "Duplicate property name '" + name + "' in a JSON object" + At(position), innerException);
         }
 
+        public static JsonReadException SkipCommentException(int position, Exception innerException)
+        {
+            return new JsonReadException(position, "Skip Comment has error " + At(position), innerException);
+        }
+
         public static JsonReadException MaxDepthExceeded(int position, int maxDepth)
         {
             return new JsonReadException(position, "The maximum nesting depth of " + maxDepth.ToString(CultureInfo.InvariantCulture) + " was exceeded" + At(position));
