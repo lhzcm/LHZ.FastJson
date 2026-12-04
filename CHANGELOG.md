@@ -6,6 +6,14 @@ This document records important changes to LHZ.FastJson.
 
 ## Unreleased
 
+## 3.0.2 - 2026-12-04
+
+This release adds support for JSON comments and fixes floating-point round-trip issues.
+
+### Features
+
+- JSON comments are now supported: single-line (`// comment`) and multi-line (`/* comment */`) comments are automatically skipped during parsing. Both `JsonReader` and `JsonDirectReader` accept comments before JSON values. Unclosed multi-line comments are rejected with `JsonReadException`.
+
 ### Fixes
 
 - On .NET Framework (the `net40`, `net45` and `net46` builds, and the `netstandard2.0` build when it runs on .NET Framework) `double` and `float` values did not always read back as exactly the same value: .NET Framework formats them with 15 and 7 significant digits, so many values lost their last bit, and `float.MaxValue` was written as `3.402823E+38`. A value is now written with 17 (`double`) or 9 (`float`) significant digits when the shorter text does not round-trip. .NET Core 3.0 and later already write the shortest round-trip text and are unchanged.
@@ -13,6 +21,7 @@ This document records important changes to LHZ.FastJson.
 
 ### Tests
 
+- Added 28 comprehensive test cases for comment parsing (12 for `JsonDirectReader`, 16 for `JsonReader`) covering single-line, multi-line, edge cases and error handling. All tests pass on .NET Framework 4.8, .NET 8.0, and .NET 10.0.
 - The unit tests run on .NET 10 and .NET 8, and on .NET Framework 4.8 when run on Windows (`dotnet test -f net48`). The CI workflow runs on Linux and Windows. The library's `net40`, `net45`, `net5.0` and `netstandard2.0` builds are still only compiled, not tested, because NUnit 4 needs .NET Framework 4.6.2 or later.
 - Assertions that pinned the exact text of a floating-point number now always check that the text reads back as the same value, and check the exact text only on runtimes that write the shortest round-trip form.
 - Known platform difference: a date string with an offset beyond +/-14:00 (for example `+15:00`) is rejected by the strict ISO 8601 parser, but the `DateTime.TryParse` fallback accepts it on .NET Framework (it rejects it on .NET Core).

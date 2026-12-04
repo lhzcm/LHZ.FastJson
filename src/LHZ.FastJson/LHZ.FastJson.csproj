@@ -3,13 +3,13 @@
     <TARGETFRAMEWORKS>NET40;NET45;NET46;NETSTANDARD2.0;NET5;NET6;NET10.0</TARGETFRAMEWORKS>
     <!--<TargetFramework>NETSTANDARD2.0</TargetFramework>-->
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>3.0.1</Version>
+    <Version>3.0.2</Version>
     <Authors>LHZ</Authors>
     <Description>Lightweight and convenient tool for JSON serialization and deserialization</Description>
     <PackageIcon>logo.png</PackageIcon>
     <RepositoryType>Git</RepositoryType>
     <RepositoryUrl>https://github.com/lhzcm/LHZ.FastJson</RepositoryUrl>
-    <PackageReleaseNotes>3.0.1: indented JSON can now be deserialized (whitespace after numbers, strings, booleans and null was rejected) and truncated input always throws JsonReadException; exceptions follow one model: new JsonSerializationException, JsonDirectDeserializationException derives from JsonDeserializationException, value conversion failures are reported as JsonDeserializationException instead of OverflowException/FormatException/ArgumentException, and all exception messages are English with the position (code that matched on message text or caught a bare System.Exception must be updated). See CHANGELOG.md for details.</PackageReleaseNotes>
+    <PackageReleaseNotes>3.0.2: JSON comments (single-line // and multi-line /* */) are now supported and automatically skipped during parsing; fixed double and float round-trip issues on .NET Framework (now writes with 17/9 significant digits when needed); fixed negative zero handling on .NET Framework. See CHANGELOG.md for details.</PackageReleaseNotes>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <PackageReadmeFile>README.md</PackageReadmeFile>
