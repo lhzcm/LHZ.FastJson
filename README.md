@@ -6,30 +6,30 @@ A lightweight and high-performance JSON serialization and deserialization librar
 
 ## Installation
 
-The following examples show different installation methods using [LHZ.FastJson 3.0.1](https://www.nuget.org/packages/LHZ.FastJson/3.0.1) as an example:
+The following examples show different installation methods using [LHZ.FastJson 3.0.2](https://www.nuget.org/packages/LHZ.FastJson/3.0.2) as an example:
 
 ### Package Manager
 
 ``` bash
-Install-Package LHZ.FastJson -Version 3.0.1
+Install-Package LHZ.FastJson -Version 3.0.2
 ```
 
 ### .NET CLI
 
 ``` bash
-dotnet add package LHZ.FastJson --version 3.0.1
+dotnet add package LHZ.FastJson --version 3.0.2
 ```
 
 ### Package Reference
 
 ``` xml
-<PackageReference Include="LHZ.FastJson" Version="3.0.1" />
+<PackageReference Include="LHZ.FastJson" Version="3.0.2" />
 ```
 
 ### Paket CLI
 
 ``` bash
-paket add LHZ.FastJson --version 3.0.1
+paket add LHZ.FastJson --version 3.0.2
 ```
 
 ## Usage
@@ -199,6 +199,59 @@ if (!isJson)
 | `123` | `JsonNumber` | `IConvertible` (StringView) |
 | `true` / `false` | `JsonBoolean` | `bool` |
 | `null` | `JsonNull` | `null` |
+
+### JSON Comments Support
+
+LHZ.FastJson supports JavaScript-style comments in JSON (since version 3.0.2):
+
+- **Single-line comments**: `// comment text` (from `//` to the end of the line)
+- **Multi-line comments**: `/* comment text */` (can span multiple lines)
+
+Comments are automatically skipped during both serialization and deserialization. This is useful for configuration files or working with JSON5-style data.
+
+#### Example
+
+``` csharp
+using LHZ.FastJson;
+
+// JSON with single-line comment
+string json1 = @"
+// This is a user object
+{
+    ""name"": ""Alice"",
+    ""age"": 25
+}";
+
+var user1 = JsonConvert.Deserialize<User>(json1);
+
+// JSON with multi-line comment
+string json2 = @"
+/* 
+   Configuration settings
+   Updated: 2024-12-04
+*/
+{
+    ""enabled"": true,
+    ""timeout"": 3000
+}";
+
+var config = JsonConvert.Deserialize<Config>(json2);
+
+// Comments within objects and arrays
+string json3 = @"{
+    ""items"": [
+        1,  // first item
+        2,  /* second item */ 3
+    ]
+}";
+
+var data = JsonConvert.Deserialize<Data>(json3);
+```
+
+**Notes:**
+- Unclosed multi-line comments (`/* without closing */`) will throw `JsonReadException`
+- Comments are supported in both `JsonReader` and `JsonDirectReader`
+- Comments can appear before any JSON value (objects, arrays, strings, numbers, booleans, null)
 
 ## Performance
 

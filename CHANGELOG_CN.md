@@ -6,6 +6,14 @@
 
 ## 未发布
 
+## 3.0.2 - 2026-12-04
+
+本版本增加了对 JSON 注释的支持，并修复了浮点数往返的问题。
+
+### 新增功能
+
+- 现在支持 JSON 注释：解析时会自动跳过单行注释（`// 注释`）和多行注释（`/* 注释 */`）。`JsonReader` 和 `JsonDirectReader` 都接受 JSON 值前的注释。未闭合的多行注释会抛出 `JsonReadException`。
+
 ### 修复
 
 - 在 .NET Framework 上（`net40`、`net45`、`net46` 构建，以及运行在 .NET Framework 上的 `netstandard2.0` 构建），`double` 和 `float` 写出后不一定能读回完全相同的值：.NET Framework 分别只用 15 位和 7 位有效数字格式化，很多值会丢失最低位，`float.MaxValue` 还会被写成 `3.402823E+38`。现在如果较短的文本无法往返，就会改用 17 位（`double`）或 9 位（`float`）有效数字。.NET Core 3.0 及以上本来就写出最短的可往返文本，行为不变。
@@ -13,6 +21,7 @@
 
 ### 测试
 
+- 为注释解析功能新增 28 个全面的测试用例（`JsonDirectReader` 12 个，`JsonReader` 16 个），涵盖单行、多行、边界情况和错误处理。所有测试在 .NET Framework 4.8、.NET 8.0 和 .NET 10.0 上均通过。
 - 单元测试在 .NET 10 和 .NET 8 上运行，在 Windows 上还会运行 .NET Framework 4.8（`dotnet test -f net48`）。CI 工作流同时在 Linux 和 Windows 上运行。库的 `net40`、`net45`、`net5.0` 和 `netstandard2.0` 构建仍然只做编译、不做测试，因为 NUnit 4 要求 .NET Framework 4.6.2 及以上。
 - 原来固定浮点数文本的断言，现在一律先检查文本能读回相同的值，只在写出最短往返形式的运行时上才检查具体文本。
 - 已知的平台差异：偏移量超出 +/-14:00 的日期字符串（例如 `+15:00`）会被严格的 ISO 8601 解析器拒绝，但回退用的 `DateTime.TryParse` 在 .NET Framework 上会接受它（.NET Core 上会拒绝）。

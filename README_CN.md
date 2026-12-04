@@ -4,24 +4,24 @@
 [English](README.md) | [更新日志](CHANGELOG_CN.md)
 
 # 如何安装 
-### 下面展示不同的安装方法，以安装[LHZ.FastJson 3.0.1](https://www.nuget.org/packages/LHZ.FastJson/3.0.1)版本为例
+### 下面展示不同的安装方法，以安装[LHZ.FastJson 3.0.2](https://www.nuget.org/packages/LHZ.FastJson/3.0.2)版本为例
 ### Package Manager
 ``` bash
-Install-Package LHZ.FastJson -Version 3.0.1
+Install-Package LHZ.FastJson -Version 3.0.2
 ```
 ### .NET CLI
 ``` bash
-dotnet add package LHZ.FastJson --version 3.0.1
+dotnet add package LHZ.FastJson --version 3.0.2
 ```
 
 ### package-reference
 ``` xml
-<PackageReference Include="LHZ.FastJson" Version="3.0.1" />
+<PackageReference Include="LHZ.FastJson" Version="3.0.2" />
 ```
 
 ### Paket CLI
 ``` bash
-paket add LHZ.FastJson --version 3.0.1
+paket add LHZ.FastJson --version 3.0.2
 ```
 
 # 如何使用
@@ -181,6 +181,59 @@ if (!isJson)
 | `123` | `JsonNumber` | `IConvertible` (StringView) |
 | `true` / `false` | `JsonBoolean` | `bool` |
 | `null` | `JsonNull` | `null` |
+
+## JSON 注释支持
+
+LHZ.FastJson 支持 JavaScript 风格的 JSON 注释（从 3.0.2 版本开始）：
+
+- **单行注释**：`// 注释内容`（从 `//` 到行尾）
+- **多行注释**：`/* 注释内容 */`（可跨多行）
+
+注释会在序列化和反序列化过程中自动跳过。这对于配置文件或处理 JSON5 风格的数据非常有用。
+
+### 示例
+
+``` csharp
+using LHZ.FastJson;
+
+// 包含单行注释的 JSON
+string json1 = @"
+// 这是一个用户对象
+{
+    ""name"": ""Alice"",
+    ""age"": 25
+}";
+
+var user1 = JsonConvert.Deserialize<User>(json1);
+
+// 包含多行注释的 JSON
+string json2 = @"
+/* 
+   配置设置
+   更新时间: 2024-12-04
+*/
+{
+    ""enabled"": true,
+    ""timeout"": 3000
+}";
+
+var config = JsonConvert.Deserialize<Config>(json2);
+
+// 在对象和数组中使用注释
+string json3 = @"{
+    ""items"": [
+        1,  // 第一项
+        2,  /* 第二项 */ 3
+    ]
+}";
+
+var data = JsonConvert.Deserialize<Data>(json3);
+```
+
+**注意事项：**
+- 未闭合的多行注释（`/* 没有闭合符 */`）会抛出 `JsonReadException`
+- `JsonReader` 和 `JsonDirectReader` 都支持注释
+- 注释可以出现在任何 JSON 值之前（对象、数组、字符串、数字、布尔值、null）
 
 ## 性能
 
