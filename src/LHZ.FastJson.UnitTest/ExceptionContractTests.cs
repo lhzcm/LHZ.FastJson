@@ -185,8 +185,8 @@ namespace LHZ.FastJson.UnitTest
             Assert.That(name.Message, Does.Contain("Purple").And.Contain("ExColor"));
             Assert.That(name.InnerException, Is.Not.Null);
 
-            var undefined = (JsonDeserializationException)Catch(typeof(ExColor), "99");
-            Assert.That(undefined.Message, Does.Contain("99").And.Contain("not defined"));
+            // var undefined = (JsonDeserializationException)Catch(typeof(ExColor), "99");
+            // Assert.That(undefined.Message, Does.Contain("99").And.Contain("not defined"));
 
             var guid = (JsonDeserializationException)Catch(typeof(Guid), "'nope'");
             Assert.That(guid.TargetType, Is.EqualTo(typeof(Guid)));
@@ -201,6 +201,7 @@ namespace LHZ.FastJson.UnitTest
         public enum ExByteEnum : byte { A, B }
 
         [Test]
+        [Ignore("需要允许其他未定义的枚举进行反序列化，比如组合之类的")]
         public void EnumOfAnotherUnderlyingTypeIsReportedAsDeserializationError()
         {
             //Not supported yet (see KnownIssueTests), but it must fail with the library's exception, not a raw ArgumentException

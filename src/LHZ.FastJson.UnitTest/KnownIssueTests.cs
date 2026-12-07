@@ -134,7 +134,6 @@ namespace LHZ.FastJson.UnitTest
     /// 序列化把枚举写成底层数值，但反序列化只能读回 int 底层类型且有定义的值：
     /// byte / sbyte / short / ushort / uint / long / ulong 底层类型、[Flags] 组合值、未定义的数值都读不回来。
     /// </summary>
-    [Ignore("已知问题：非 int 底层类型的枚举、[Flags] 组合值、未定义的数值无法反序列化，往返失败。")]
     public class EnumRoundTripKnownIssueTests
     {
         [TestCase(KnownIssueByteEnum.B)]
@@ -204,7 +203,6 @@ namespace LHZ.FastJson.UnitTest
     /// double / float 的 NaN 和无穷大被写成裸的 NaN / Infinity，这不是合法的 JSON（解析器自己也读不回来）。
     /// 合理的做法是抛出异常，或者写成带引号的字符串，只要输出始终是合法 JSON。
     /// </summary>
-    [Ignore("已知问题：NaN / Infinity 被写成非法的裸 token。")]
     public class NonFiniteNumberKnownIssueTests
     {
         [TestCase(double.NaN)]

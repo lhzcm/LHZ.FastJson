@@ -370,6 +370,11 @@ namespace LHZ.FastJson.Exceptions
                 "The type '" + TypeName(type) + "' has more than one property that maps to the JSON property name '" + propertyName + "'.", type);
         }
 
+        public static JsonSerializationException ValueException(Type type)
+        {
+            return new JsonSerializationException(
+                $"The value not allow {nameof(float.NaN)}/Infinity", type);
+        }
         #endregion
     }
 }

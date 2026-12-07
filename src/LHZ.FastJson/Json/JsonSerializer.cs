@@ -231,6 +231,10 @@ namespace LHZ.FastJson.Json
         /// <param name="obj"></param>
         private void SerializeFloat(float obj)
         {
+            if(float.IsNaN(obj) || float.IsInfinity(obj))
+            {
+                throw JsonExceptions.ValueException(typeof(float));
+            }
             _jsonStrBuilder.Append(FormatFloat(obj));
         }
 
@@ -303,6 +307,10 @@ namespace LHZ.FastJson.Json
         /// <param name="obj">Object to serialize</param>
         private void SerializeDouble(double obj)
         {
+            if(double.IsNaN(obj) || double.IsInfinity(obj))
+            {
+                throw JsonExceptions.ValueException(typeof(double));
+            }
             _jsonStrBuilder.Append(FormatDouble(obj));
         }
         private void SerializeDecimal(decimal obj)

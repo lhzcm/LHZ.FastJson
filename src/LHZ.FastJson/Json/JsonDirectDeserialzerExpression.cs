@@ -584,12 +584,21 @@ namespace LHZ.FastJson.Json
                 var number = jsonDirectReader.ReadNumber();
                 try
                 {
-                    int value = number.ToInt32(CultureInfo.InvariantCulture);
-                    if (!System.Enum.IsDefined(type, value))
+                    if(type.GetEnumUnderlyingType() == typeof(UInt64))
                     {
-                        throw JsonExceptions.EnumValueNotDefined(position, type, value);
+                        ulong value = number.ToUInt64(CultureInfo.InvariantCulture);
+                        return System.Enum.ToObject(type, value);
                     }
-                    return System.Enum.ToObject(type, value);
+                    else
+                    {
+                        long value = number.ToInt64(CultureInfo.InvariantCulture);
+                        return System.Enum.ToObject(type, value);
+                    }
+                    // if (!System.Enum.IsDefined(type, value))
+                    // {
+                    //     throw JsonExceptions.EnumValueNotDefined(position, type, value);
+                    // }
+                    //return System.Enum.ToObject(type, value);
                 }
                 catch (Exception e) when (e is FormatException || e is OverflowException || e is ArgumentException)
                 {
