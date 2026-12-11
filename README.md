@@ -4,34 +4,6 @@ A lightweight and high-performance JSON serialization and deserialization librar
 
 [中文](README_CN.md) | [Changelog](CHANGELOG.md)
 
-## Installation
-
-The following examples show different installation methods using [LHZ.FastJson 3.0.2](https://www.nuget.org/packages/LHZ.FastJson/3.0.2) as an example:
-
-### Package Manager
-
-``` bash
-Install-Package LHZ.FastJson -Version 3.0.2
-```
-
-### .NET CLI
-
-``` bash
-dotnet add package LHZ.FastJson --version 3.0.2
-```
-
-### Package Reference
-
-``` xml
-<PackageReference Include="LHZ.FastJson" Version="3.0.2" />
-```
-
-### Paket CLI
-
-``` bash
-paket add LHZ.FastJson --version 3.0.2
-```
-
 ## Usage
 
 ### Serialization with LHZ.FastJson

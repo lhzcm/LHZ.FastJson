@@ -3,30 +3,9 @@
 
 [English](README.md) | [更新日志](CHANGELOG_CN.md)
 
-# 如何安装 
-### 下面展示不同的安装方法，以安装[LHZ.FastJson 3.0.2](https://www.nuget.org/packages/LHZ.FastJson/3.0.2)版本为例
-### Package Manager
-``` bash
-Install-Package LHZ.FastJson -Version 3.0.2
-```
-### .NET CLI
-``` bash
-dotnet add package LHZ.FastJson --version 3.0.2
-```
-
-### package-reference
-``` xml
-<PackageReference Include="LHZ.FastJson" Version="3.0.2" />
-```
-
-### Paket CLI
-``` bash
-paket add LHZ.FastJson --version 3.0.2
-```
-
-# 如何使用
-## 使用LHZ.FastJson进行序列化
-### 序列化代码示例
+## 如何使用
+### 使用LHZ.FastJson进行序列化
+#### 序列化代码示例
 ``` csharp
 Student student = new Student
 {
@@ -41,14 +20,14 @@ string jsonStr = LHZ.FastJson.JsonConvert.Serialize(student);
 
 Console.WriteLine(jsonStr);
 ```
-### 运行结果
+#### 运行结果
 ``` bash
 PS C:\Users\admin\source\repos\LHZ.FastJson\LHZ.FastJson.Test> dotnet run
 {"NO":1,"studentName":"lhz","Age":18,"Brithday":"2000/1/1 0:00:00"}
 ```
 
-## 使用LHZ.FastJson进行反序列化
-### 反序列化代码示例
+### 使用LHZ.FastJson进行反序列化
+#### 反序列化代码示例
 ``` csharp
 string str = "{\"NO\":1,\"studentName\":\"lhz\",\"Age\":18,\"Brithday\":\"2000/1/1 0:00:00\"}";
 
@@ -57,13 +36,13 @@ Student student = JsonConvert.Deserialize<Student>(str);
 Console.WriteLine("NO:{0},Name:{1},Age:{2},Brithday:{3}", student.NO, student.Name, student.Age, student.Brithday.ToString("yyyy-MM-dd"));
 ```
 
-### 运行结果
+#### 运行结果
 ``` bash
 PS C:\Users\admin\source\repos\LHZ.FastJson\LHZ.FastJson.Test> dotnet run
 NO:1,Name:lhz,Age:18,Brithday:2000-1-1
 ```
 
-## 命名风格（`CaseStyle`）
+### 命名风格（`CaseStyle`）
 默认情况下属性名按声明名原样输出（`CaseStyle.PascalCase`）。可以在每次调用时通过 `JsonConvertOptions.CaseStyle` 选择命名风格：
 
 | `CaseStyle` | `UserName` | `URLValue` |
@@ -80,7 +59,7 @@ NO:1,Name:lhz,Age:18,Brithday:2000-1-1
 - `JsonConvertOptions.MaxDepth`（默认 64）用于限制读取器接受的最大嵌套深度。
 - `JsonConvertOptions.DateTimeFormat`（默认 `null`）用于自定义 `DateTime` 格式。默认按 ISO 8601 往返格式输出（`"2024-01-02T03:04:05.678Z"`）；读取时始终兼容 ISO 8601 与 `yyyy-MM-dd HH:mm:ss`。
 
-### 命名风格示例
+#### 命名风格示例
 ``` csharp
 public class UserInfo
 {
@@ -98,7 +77,7 @@ string jsonStr = JsonConvert.Serialize(new UserInfo { UserName = "lhz", UserAge 
 UserInfo user = JsonConvert.Deserialize<UserInfo>("{\"user_name\":\"lhz\",\"user_age\":18}", options);
 ```
 
-### 手动构建 JSON 树
+#### 手动构建 JSON 树
 
 除了从字符串解析 JSON，还可以直接使用 `JsonContent`、`JsonArray`、`JsonString`、`JsonNumber`、`JsonBoolean` 和 `JsonNull` 类手动构建 JSON 树：
 
@@ -128,11 +107,11 @@ var json = jsonContent.ToString();
 {"Name":"LHZ.FastJson","Size":1024,"IsRelease":true,"Exat":null,"Versions":["2.0.0","1.8.5","1.8.4","1.8.3"]}
 ```
 
-## 使用 `JsonReader` 解析 JSON
+### 使用 `JsonReader` 解析 JSON
 
 `JsonReader`它将 JSON 字符串解析为 `IJsonObject` 树，支持动态遍历。
 
-### 基本解析
+#### 基本解析
 
 ``` csharp
 using LHZ.FastJson;
@@ -148,7 +127,7 @@ Console.WriteLine(obj["age"].Value);     // 25
 Console.WriteLine(obj["items"][0].Value); // 1
 ```
 
-### 验证 JSON 有效性
+#### 验证 JSON 有效性
 
 ``` csharp
 string json = @"{""key"":""value""}";
@@ -161,7 +140,7 @@ var reader2 = new JsonReader(invalidJson);
 bool isValid2 = reader2.IsValidJson; // false
 ```
 
-### 静态验证
+#### 静态验证
 
 ``` csharp
 bool isJson = JsonReader.IsJsonString(jsonString, out Exception exception);
@@ -171,7 +150,7 @@ if (!isJson)
 }
 ```
 
-### 解析结果类型映射
+#### 解析结果类型映射
 
 | JSON 类型 | `IJsonObject` 类型 | `.Value` 类型 |
 |------------|--------------------|---------------|
@@ -182,7 +161,7 @@ if (!isJson)
 | `true` / `false` | `JsonBoolean` | `bool` |
 | `null` | `JsonNull` | `null` |
 
-## JSON 注释支持
+### JSON 注释支持
 
 LHZ.FastJson 支持 JavaScript 风格的 JSON 注释（从 3.0.2 版本开始）：
 
@@ -191,7 +170,7 @@ LHZ.FastJson 支持 JavaScript 风格的 JSON 注释（从 3.0.2 版本开始）
 
 注释会在序列化和反序列化过程中自动跳过。这对于配置文件或处理 JSON5 风格的数据非常有用。
 
-### 示例
+#### 示例
 
 ``` csharp
 using LHZ.FastJson;
@@ -235,7 +214,7 @@ var data = JsonConvert.Deserialize<Data>(json3);
 - `JsonReader` 和 `JsonDirectReader` 都支持注释
 - 注释可以出现在任何 JSON 值之前（对象、数组、字符串、数字、布尔值、null）
 
-## 性能
+### 性能
 
 基准测试使用 [BenchmarkDotNet](https://benchmarkdotnet.org/)，将 LHZ.FastJson 与 Newtonsoft.Json 13.0.3、System.Text.Json（.NET 10 内置）进行对比。测试源码位于 [`src/LHZ.FastJson.Benchmark`](src/LHZ.FastJson.Benchmark)，运行方式：
 
@@ -256,7 +235,7 @@ Intel Core Ultra 9 285H 2.90GHz, 1 CPU, 16 logical and 16 physical cores
 
 > **关于数据的说明：** 在桌面环境下，多次运行的结果会有大约 10%-20% 的波动，与 System.Text.Json 的差距在此范围内时可视为持平。稳定的结论是：各场景下 LHZ.FastJson 都比 Newtonsoft.Json 快约 **1.2 到 3 倍**，但内存分配量比 System.Text.Json 更多。
 
-### 序列化
+#### 序列化
 
 | 场景                | LHZ.FastJson | Newtonsoft.Json   | System.Text.Json  |
 |---------------------|-------------:|------------------:|------------------:|
@@ -282,7 +261,7 @@ Intel Core Ultra 9 285H 2.90GHz, 1 CPU, 16 logical and 16 physical cores
 | Nullable_WithNulls  |        624 B |          1344 B |            144 B |
 | Enum                |        592 B |          1408 B |             88 B |
 
-### 反序列化
+#### 反序列化
 
 | 场景                | LHZ.FastJson | Newtonsoft.Json   | System.Text.Json  |
 |---------------------|-------------:|------------------:|------------------:|
@@ -308,7 +287,7 @@ Intel Core Ultra 9 285H 2.90GHz, 1 CPU, 16 logical and 16 physical cores
 | Nullable_WithNulls  |        176 B |          2648 B |             64 B |
 | Enum                |        256 B |          2704 B |             72 B |
 
-### 历史版本对比
+#### 历史版本对比
 
 LHZ.FastJson 在 1.6.0 重构了反序列化方法，相比之前的版本有接近 2 倍的性能提升。以下数据在旧硬件和 .NET 6 上测得，不能与上面的表格直接比较：
 
