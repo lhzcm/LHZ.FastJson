@@ -184,7 +184,7 @@ namespace LHZ.FastJson.Json
                 return ObjectType.Dictionary;
             else if (type.IsArray)
                 return ObjectType.Array;
-            else if (typeof(IList).IsAssignableFrom(type) || type == typeof(ICollection) || IsGenericList(type))
+            else if (typeof(IList).IsAssignableFrom(type) || type == typeof(ICollection) || IsGenericList(type) || IsConcreteGenericCollection(type))
                 return ObjectType.List;
             else if (type == typeof(Guid))
                 return ObjectType.Guid;
@@ -272,6 +272,42 @@ namespace LHZ.FastJson.Json
             return type.IsInterface && IsListInterface(type);
         }
 
+        /// <summary>
+        /// Whether the type is a concrete collection that implements <c>ICollection&lt;T&gt;</c> and can be created
+        /// without arguments (HashSet&lt;T&gt;, SortedSet&lt;T&gt;, LinkedList&lt;T&gt;, ...): it is filled from a JSON array.
+        /// </summary>
+        private static bool IsConcreteGenericCollection(Type type)
+        {
+            if (type.IsInterface || type.IsAbstract || type.IsArray)
+            {
+                return false;
+            }
+            Type elementType;
+            return TryGetCollectionElementType(type, out elementType) && type.GetConstructor(EmptyArray<Type>.Value) != null;
+        }
+
+        /// <summary>
+        /// Get the element type of a type that is, or implements, <c>ICollection&lt;T&gt;</c>.
+        /// </summary>
+        private static bool TryGetCollectionElementType(Type type, out Type elementType)
+        {
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ICollection<>))
+            {
+                elementType = type.GetGenericArguments()[0];
+                return true;
+            }
+            foreach (var item in type.GetInterfaces())
+            {
+                if (item.IsGenericType && item.GetGenericTypeDefinition() == typeof(ICollection<>))
+                {
+                    elementType = item.GetGenericArguments()[0];
+                    return true;
+                }
+            }
+            elementType = null;
+            return false;
+        }
+
         private static bool IsListInterface(Type type)
         {
             if (!type.IsGenericType)
@@ -279,7 +315,7 @@ namespace LHZ.FastJson.Json
                 return false;
             }
             var definition = type.GetGenericTypeDefinition();
-            if (definition == typeof(IList<>) || definition == typeof(ICollection<>) || definition == typeof(IEnumerable<>))
+            if (definition == typeof(IList<>) || definition == typeof(ICollection<>) || definition == typeof(IEnumerable<>) || definition == typeof(ISet<>))
             {
                 return true;
             }
@@ -914,7 +950,10 @@ namespace LHZ.FastJson.Json
 
             var curType = _type;
             //Get the generic type; non-generic collection types fall back to object elements
-            var genericType = curType.IsGenericType ? curType.GetGenericArguments().FirstOrDefault() : null;
+            Type collectionElementType;
+            var genericType = TryGetCollectionElementType(curType, out collectionElementType)
+                ? collectionElementType
+                : (curType.IsGenericType ? curType.GetGenericArguments().FirstOrDefault() : null);
             var elementType = genericType ?? typeof(object);
 
             var result = Expression.Variable(curType, "result");
@@ -930,7 +969,10 @@ namespace LHZ.FastJson.Json
             var listType = curType;
             if (curType.IsInterface || curType.IsAbstract)
             {
-                var defaultList = typeof(List<>).MakeGenericType(elementType);
+                //ISet<T> is read into a HashSet<T>, the other interfaces into a List<T>
+                var defaultList = curType.IsGenericType && curType.GetGenericTypeDefinition() == typeof(ISet<>)
+                    ? typeof(HashSet<>).MakeGenericType(elementType)
+                    : typeof(List<>).MakeGenericType(elementType);
                 if (curType.IsAssignableFrom(defaultList))
                 {
                     listType = defaultList;
@@ -959,7 +1001,16 @@ namespace LHZ.FastJson.Json
             //Loop to assign List values
             loopexpres.Add(Expression.IfThen(Expression.IsFalse(Expression.Call(enumerator, typeof(IEnumerator).GetMethod("MoveNext"))), Expression.Break(loopLabel)));
             loopexpres.Add(Expression.Assign(item, Expression.Convert(Expression.Property(enumerator, "Current"), typeof(JsonDirectReader))));
-            loopexpres.Add(Expression.Call(list, listType.GetMethod("Add", new Type[] { elementType }),
+            //Collections such as LinkedList<T> only implement Add explicitly, through ICollection<T>
+            Expression addTarget = list;
+            var addMethod = listType.GetMethod("Add", new Type[] { elementType });
+            if (addMethod == null)
+            {
+                var collectionType = typeof(ICollection<>).MakeGenericType(elementType);
+                addMethod = collectionType.GetMethod("Add");
+                addTarget = Expression.Convert(list, collectionType);
+            }
+            loopexpres.Add(Expression.Call(addTarget, addMethod,
                 Expression.Call(typeof(JsonDirectDeserialzerExpression<>).MakeGenericType(elementType).GetMethod("Deserialzer", new Type[] { typeof(JsonDirectReader) }), item)));
             expres.Add(Expression.Loop(Expression.Block(loopexpres), loopLabel));
             expres.Add(Expression.Assign(result, Expression.Convert(list, curType)));

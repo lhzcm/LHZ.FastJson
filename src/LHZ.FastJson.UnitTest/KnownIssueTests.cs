@@ -359,10 +359,9 @@ namespace LHZ.FastJson.UnitTest
     }
 
     /// <summary>
-    /// 序列化器可以把 HashSet / Queue / Stack / LinkedList 等写成数组，但反序列化只支持数组、List 及其接口。
+    /// 序列化器可以把 HashSet / SortedSet / LinkedList / ISet 写成数组，但反序列化只支持数组、List 及其接口。（已修复，保留为回归测试。）
     /// </summary>
-    [Ignore("已知问题：HashSet / Queue / Stack / LinkedList / SortedSet / ISet / ReadOnlyCollection 无法反序列化。")]
-    public class CollectionTypesKnownIssueTests
+    public class SupportedCollectionTypesTests
     {
         [Test]
         public void HashSetIsDeserialized()
@@ -383,6 +382,19 @@ namespace LHZ.FastJson.UnitTest
         }
 
         [Test]
+        public void LinkedListIsDeserialized()
+        {
+            Assert.That(KnownIssueSupport.De<LinkedList<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
+        }
+    }
+
+    /// <summary>
+    /// 序列化器可以把 Queue / Stack 写成数组，但它们没有 ICollection&lt;T&gt;，反序列化仍不支持；ReadOnlyCollection 没有无参构造函数。
+    /// </summary>
+    [Ignore("已知问题：Queue / Stack / ReadOnlyCollection 无法反序列化。")]
+    public class CollectionTypesKnownIssueTests
+    {
+        [Test]
         public void QueueIsDeserialized()
         {
             Assert.That(KnownIssueSupport.De<Queue<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
@@ -392,12 +404,6 @@ namespace LHZ.FastJson.UnitTest
         public void StackIsDeserialized()
         {
             Assert.That(KnownIssueSupport.De<Stack<int>>("[1,2]").Count, Is.EqualTo(2));
-        }
-
-        [Test]
-        public void LinkedListIsDeserialized()
-        {
-            Assert.That(KnownIssueSupport.De<LinkedList<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
         }
 
         [Test]

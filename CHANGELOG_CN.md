@@ -11,6 +11,7 @@
 - 支持 `sbyte`：写成数字，读取时检查范围（超出 -128..127 会抛出 `JsonDeserializationException`）。此前会被写成 `{}`，且无法读回。
 - `DateTimeOffset` 写成保留偏移量的 ISO 8601 字符串（`"2024-01-02T03:04:05.678+08:00"`，小数秒最多 7 位，省略末尾的 0），读取时还原相同的偏移量。不带偏移量的字符串按本地偏移量读取。`JsonConvertOptions.DateTimeFormat` 只对 `DateTime` 生效，因为自定义格式会丢失偏移量。此前会被写成带结构体各属性（`Ticks`、`TotalDays` 等）的对象，且无法读回。
 - `TimeSpan` 写成固定（invariant）常量格式的字符串（`"01:30:00"`、`"-00:00:01"`、`"1.02:03:04.0050000"`）并可读回，不受当前区域设置影响。此前会被写成带结构体各属性的对象。
+- 实现了 `ICollection<T>` 且有无参构造函数的集合可以从 JSON 数组反序列化：`HashSet<T>`（会去重）、`SortedSet<T>`、`LinkedList<T>` 及它们的子类。接口 `ISet<T>` 会被读成 `HashSet<T>`。`Queue<T>`、`Stack<T>` 和 `ReadOnlyCollection<T>` 仍不支持。
 
 ### 修复
 

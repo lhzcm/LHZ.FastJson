@@ -16,6 +16,12 @@ namespace LHZ.FastJson.UnitTest
         public DateTimeOffset? MaybeMoment { get; set; }
         public TimeSpan Span { get; set; }
         public TimeSpan? MaybeSpan { get; set; }
+        public HashSet<string> Tags { get; set; }
+        public ISet<int> Numbers { get; set; }
+    }
+
+    public class IntSetSubclass : HashSet<int>
+    {
     }
 
     public class SByteSupportTests
@@ -258,6 +264,91 @@ namespace LHZ.FastJson.UnitTest
 
             var map = new Dictionary<string, TimeSpan> { ["a"] = TimeSpan.FromSeconds(5) };
             Assert.That(JsonConvert.Deserialize<Dictionary<string, TimeSpan>>(JsonConvert.Serialize(map))["a"], Is.EqualTo(TimeSpan.FromSeconds(5)));
+        }
+    }
+
+    public class SetCollectionSupportTests
+    {
+        [Test]
+        public void HashSetRoundTripsAndRemovesDuplicates()
+        {
+            var set = new HashSet<string> { "a", "b" };
+            var back = JsonConvert.Deserialize<HashSet<string>>(JsonConvert.Serialize(set));
+            Assert.That(back, Is.EquivalentTo(set));
+            Assert.That(JsonConvert.Deserialize<HashSet<int>>("[1,2,2,3,1]"), Is.EquivalentTo(new[] { 1, 2, 3 }));
+        }
+
+        [Test]
+        public void EmptyAndNullSets()
+        {
+            Assert.That(JsonConvert.Deserialize<HashSet<int>>("[]"), Is.Empty);
+            Assert.That(JsonConvert.Deserialize<HashSet<int>>("null"), Is.Null);
+        }
+
+        [Test]
+        public void SetsInsideObjectsKeepTheirTypes()
+        {
+            var model = JsonConvert.Deserialize<AdditionalTypesModel>("{\"Tags\":[\"x\",\"y\",\"x\"],\"Numbers\":[3,4,3]}");
+            Assert.That(model.Tags, Is.EquivalentTo(new[] { "x", "y" }));
+            Assert.That(model.Tags, Is.TypeOf<HashSet<string>>());
+            Assert.That(model.Numbers, Is.EquivalentTo(new[] { 3, 4 }));
+            Assert.That(model.Numbers, Is.TypeOf<HashSet<int>>());
+
+            model = JsonConvert.Deserialize<AdditionalTypesModel>("{\"Tags\":null,\"Numbers\":null}");
+            Assert.That(model.Tags, Is.Null);
+            Assert.That(model.Numbers, Is.Null);
+        }
+
+        [Test]
+        public void SetsOfStructuredAndNestedElements()
+        {
+            var back = JsonConvert.Deserialize<HashSet<DateTimeOffset>>("[\"2024-01-02T03:04:05+08:00\",\"2024-01-02T03:04:05+08:00\"]");
+            Assert.That(back.Count, Is.EqualTo(1));
+
+            var nested = JsonConvert.Deserialize<List<HashSet<int>>>("[[1,1],[2]]");
+            Assert.That(nested.Select(n => n.Count), Is.EqualTo(new[] { 1, 1 }));
+
+            var map = JsonConvert.Deserialize<Dictionary<string, HashSet<int>>>("{\"a\":[1,2,2]}");
+            Assert.That(map["a"], Is.EquivalentTo(new[] { 1, 2 }));
+        }
+
+        [Test]
+        public void SortedSetKeepsItsOrderAndLinkedListKeepsDuplicates()
+        {
+            Assert.That(JsonConvert.Deserialize<SortedSet<int>>("[3,1,2,1]"), Is.EqualTo(new[] { 1, 2, 3 }));
+            Assert.That(JsonConvert.Deserialize<LinkedList<int>>("[3,1,3]"), Is.EqualTo(new[] { 3, 1, 3 }));
+        }
+
+        [Test]
+        public void SubclassOfAGenericSetUsesTheElementTypeOfTheBaseCollection()
+        {
+            var set = JsonConvert.Deserialize<IntSetSubclass>("[1,2,2]");
+            Assert.That(set, Is.EquivalentTo(new[] { 1, 2 }));
+        }
+
+        [TestCase("{}")]
+        [TestCase("1")]
+        [TestCase("\"a\"")]
+        public void NonArrayJsonIsATypeMismatch(string json)
+        {
+            Assert.That(() => JsonConvert.Deserialize<HashSet<int>>(json), Throws.InstanceOf<JsonDeserializationException>());
+        }
+
+        [Test]
+        public void ElementErrorsAreReportedAsDeserializationErrors()
+        {
+            Assert.That(() => JsonConvert.Deserialize<HashSet<int>>("[1,\"x\"]"), Throws.InstanceOf<JsonDeserializationException>());
+        }
+
+        [Test]
+        public void ExistingCollectionTypesAreUnchanged()
+        {
+            Assert.That(JsonConvert.Deserialize<List<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(JsonConvert.Deserialize<int[]>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(JsonConvert.Deserialize<IList<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(JsonConvert.Deserialize<ICollection<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(JsonConvert.Deserialize<IEnumerable<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(JsonConvert.Deserialize<Dictionary<string, int>>("{\"a\":1}")["a"], Is.EqualTo(1));
         }
     }
 }

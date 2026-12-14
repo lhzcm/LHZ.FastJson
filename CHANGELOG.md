@@ -11,6 +11,7 @@ This document records important changes to LHZ.FastJson.
 - `sbyte` is supported: it is written as a number and read back with a range check (a value outside -128..127 is a `JsonDeserializationException`). Before, it was written as `{}` and could not be read.
 - `DateTimeOffset` is written as an ISO 8601 string that keeps the offset (`"2024-01-02T03:04:05.678+08:00"`, fractional seconds up to 7 digits, trailing zeros omitted) and read back with the same offset. A string without an offset is read with the local offset. `JsonConvertOptions.DateTimeFormat` applies to `DateTime` only, because a custom format would drop the offset. Before, it was written as an object with the properties of the struct (`Ticks`, `TotalDays`, ...) and could not be read.
 - `TimeSpan` is written as a string in the invariant constant format (`"01:30:00"`, `"-00:00:01"`, `"1.02:03:04.0050000"`) and read back from it, independent of the current culture. Before, it was written as an object with the properties of the struct.
+- Collections that implement `ICollection<T>` and have a default constructor can be deserialized from a JSON array: `HashSet<T>` (duplicates are dropped), `SortedSet<T>`, `LinkedList<T>` and subclasses of them. The interface `ISet<T>` is read into a `HashSet<T>`. `Queue<T>`, `Stack<T>` and `ReadOnlyCollection<T>` are still not supported.
 
 ### Fixes
 
