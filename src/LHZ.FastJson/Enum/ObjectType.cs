@@ -54,5 +54,7 @@ namespace LHZ.FastJson.Enum
         Object = 1048576,
         /// <summary>Nullable</summary>
         Nullable = 2097152,
+        /// <summary>SByte</summary>
+        SByte = 4194304,
     }
 }

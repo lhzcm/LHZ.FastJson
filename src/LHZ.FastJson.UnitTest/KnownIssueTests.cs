@@ -343,9 +343,8 @@ namespace LHZ.FastJson.UnitTest
     }
 
     /// <summary>
-    /// sbyte 既不能序列化（写成 {}）也不能反序列化。
+    /// sbyte 既不能序列化（写成 {}）也不能反序列化。（已修复，保留为回归测试。）
     /// </summary>
-    [Ignore("已知问题：不支持 sbyte（序列化为 {}，反序列化抛异常）。")]
     public class SByteKnownIssueTests
     {
         [TestCase(-5)]

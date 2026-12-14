@@ -28,6 +28,7 @@ namespace LHZ.FastJson.Json
             ObjectTypes.Add(typeof(Double), ObjectType.Double);
             ObjectTypes.Add(typeof(Decimal), ObjectType.Decimal);
             ObjectTypes.Add(typeof(DateTime), ObjectType.DateTime);
+            ObjectTypes.Add(typeof(SByte), ObjectType.SByte);
             ObjectTypes.Add(typeof(String), ObjectType.String);
             ObjectTypes.Add(typeof(System.Enum), ObjectType.Enum);
             ObjectTypes.Add(typeof(IDictionary), ObjectType.Dictionary);

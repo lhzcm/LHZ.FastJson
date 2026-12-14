@@ -79,6 +79,7 @@ namespace LHZ.FastJson.Json
             internal static readonly MethodInfo SerializeJsonObject = Get(nameof(JsonSerializer.SerializeJsonObject));
             internal static readonly MethodInfo SerializeEnum = Get(nameof(JsonSerializer.SerializeEnum));
             internal static readonly MethodInfo SerializeGuid = Get(nameof(JsonSerializer.SerializeGuid));
+            internal static readonly MethodInfo SerializeSByte = Get(nameof(JsonSerializer.SerializeSByte));
             internal static readonly MethodInfo SerializeString = Get(nameof(JsonSerializer.SerializeString));
             internal static readonly MethodInfo SerializeAny = Get(nameof(JsonSerializer.SerializeAny));
             internal static readonly MethodInfo SerializeEnumerable = Get(nameof(JsonSerializer.SerializeEnumerable));
@@ -206,6 +207,15 @@ namespace LHZ.FastJson.Json
         /// </summary>
         /// <param name="obj">Object to serialize</param>
         private void SerializeByte(byte obj)
+        {
+            _jsonStrBuilder.Append(obj.ToString(CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>
+        /// sbyte type serialization
+        /// </summary>
+        /// <param name="obj">Object to serialize</param>
+        private void SerializeSByte(sbyte obj)
         {
             _jsonStrBuilder.Append(obj.ToString(CultureInfo.InvariantCulture));
         }

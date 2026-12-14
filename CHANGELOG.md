@@ -6,6 +6,10 @@ This document records important changes to LHZ.FastJson.
 
 ## Unreleased
 
+### Features
+
+- `sbyte` is supported: it is written as a number and read back with a range check (a value outside -128..127 is a `JsonDeserializationException`). Before, it was written as `{}` and could not be read.
+
 ### Fixes
 
 - Escape sequences in property names and dictionary keys (`\"`, `\\`, `\n`, `\uXXXX`) are now decoded by `JsonConvert.Deserialize<T>` and by the untyped parser (`JsonReader`). Before, `\"` made the parse fail and the other sequences were kept as literal text, so a dictionary key or a `[JsonProperty]` name with special characters could not be read back after being serialized.

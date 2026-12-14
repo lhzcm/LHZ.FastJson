@@ -139,6 +139,9 @@ namespace LHZ.FastJson.Json
                 case ObjectType.Guid:
                     return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Call(
                         ((Func<JsonDirectReader, Guid>)ConvertToGuid).Method, jsonObjectParameter), jsonObjectParameter);
+                case ObjectType.SByte:
+                    return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Call(
+                        ((Func<JsonDirectReader, sbyte>)ConvertToSByte).Method, jsonObjectParameter), jsonObjectParameter);
                 case ObjectType.String:
                     return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Call( 
                         ((Func<JsonDirectReader, string>)ConvertToString).Method, jsonObjectParameter),  jsonObjectParameter);
@@ -632,6 +635,29 @@ namespace LHZ.FastJson.Json
                 throw JsonExceptions.InvalidGuid(position, text, e);
             }
         }
+        /// <summary>
+        /// Parse to sbyte type
+        /// </summary>
+        /// <param name="jsonDirectReader">JSON Direct Reader</param>
+        /// <returns></returns>
+        private static sbyte ConvertToSByte(JsonDirectReader jsonDirectReader)
+        {
+            if (jsonDirectReader.JsonType != JsonType.Number)
+            {
+                throw JsonExceptions.TypeMismatch(jsonDirectReader, JsonType.Number, typeof(SByte));
+            }
+            int position = jsonDirectReader.Position;
+            var number = jsonDirectReader.ReadNumber();
+            try
+            {
+                return number.ToSByte(CultureInfo.InvariantCulture);
+            }
+            catch (Exception e) when (e is FormatException || e is OverflowException)
+            {
+                throw JsonExceptions.InvalidNumber(position, number.ToString(), typeof(SByte), e);
+            }
+        }
+
         /// <summary>
         /// Parse to enum
         /// </summary>
