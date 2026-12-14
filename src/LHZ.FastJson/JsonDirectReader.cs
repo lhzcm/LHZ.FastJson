@@ -192,21 +192,46 @@ namespace LHZ.FastJson
                 {
                     int length = (int)(Position - startPosition);
                     MoveNextAndSkipWhitespace(1);
-                    if (Position >= Length)
-                    {
-                        throw JsonExceptions.ExpectedColonButEnd(Position);
-                    }
-                    if(Content[Position] != ':')
-                    {
-                        throw JsonExceptions.ExpectedColon(Position, Content[Position]);
-                    }
-                    MoveNextAndSkipWhitespace(1);
+                    ReadPropertyColon();
                     return new JsonPropertyName(new StringView(Content, startPosition, length), (int)hash);
+                }
+                if (curChar == '\\')
+                {
+                    return ReadEscapedJsonPropertyName(startPosition);
                 }
                 hash = (hash << 5) + hash + curChar;
                 Position++;
             }
             throw JsonExceptions.UnterminatedString(Position);
+        }
+
+        /// <summary>
+        /// Slow path of <see cref="ReadJsonPropertyName"/>: the name contains escape sequences, so it is decoded
+        /// (the hash and the comparison are then done on the decoded text, like for any other name).
+        /// </summary>
+        /// <param name="startPosition">The position of the first character after the opening quote</param>
+        private JsonPropertyName ReadEscapedJsonPropertyName(int startPosition)
+        {
+            Position = startPosition - 1;
+            string name = ReadString();
+            ReadPropertyColon();
+            return new JsonPropertyName(new StringView(name));
+        }
+
+        /// <summary>
+        /// Consume the colon after a property name (whitespace before it is already skipped) and the whitespace after it.
+        /// </summary>
+        private void ReadPropertyColon()
+        {
+            if (Position >= Length)
+            {
+                throw JsonExceptions.ExpectedColonButEnd(Position);
+            }
+            if (Content[Position] != ':')
+            {
+                throw JsonExceptions.ExpectedColon(Position, Content[Position]);
+            }
+            MoveNextAndSkipWhitespace(1);
         }
         #if NET45_OR_GREATER || NETSTANDARD2_0_OR_GREATER || NETCOREAPP2_0_OR_GREATER
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

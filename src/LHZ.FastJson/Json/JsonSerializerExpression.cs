@@ -100,7 +100,7 @@ namespace LHZ.FastJson.Json
                 //Custom property name handling
                 string jsonPropertyName = JsonUtility.GetPropertyName(item, caseStyle);
                 //Add property name
-                expList.Add(Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("AppendStringToStringBuilder", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Constant($"\"{jsonPropertyName}\":")));
+                expList.Add(Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("AppendStringToStringBuilder", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Constant(QuotePropertyName(jsonPropertyName))));
                 exp  = CallBaseTypeMethodExpression(propertyType, serializerObjParameter, Expression.Property(objParameter, item));
                 if (exp == null)
                 {
@@ -129,6 +129,15 @@ namespace LHZ.FastJson.Json
 
            expList.Add(Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("AppendCharToStringBuilder", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Constant('}')));
            return  Expression.Lambda<Action<JsonSerializer, T>>(Expression.Block(expList.ToArray()), serializerObjParameter, objParameter);
+        }
+        /// <summary>
+        /// The text written before a property value: the escaped, quoted name followed by a colon.
+        /// </summary>
+        private static string QuotePropertyName(string name)
+        {
+            var builder = new System.Text.StringBuilder(name.Length + 3);
+            JsonUtility.AppendQuoted(builder, name);
+            return builder.Append(':').ToString();
         }
         private static Expression CallBaseTypeMethodExpression(Type type, ParameterExpression serializerObjParameter, Expression objParameter)
         {

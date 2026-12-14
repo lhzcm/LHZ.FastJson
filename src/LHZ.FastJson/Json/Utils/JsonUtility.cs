@@ -33,6 +33,41 @@ namespace LHZ.FastJson.Json.Utils
             return false;
         }
         /// <summary>
+        /// Append a string as a quoted JSON string, escaping quotes, backslashes and control characters.
+        /// </summary>
+        /// <param name="builder">The builder to append to</param>
+        /// <param name="value">The text to quote</param>
+        public static void AppendQuoted(StringBuilder builder, string value)
+        {
+            builder.Append('"');
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                switch (c)
+                {
+                    case '"': builder.Append("\\\""); break;
+                    case '\\': builder.Append("\\\\"); break;
+                    case '\n': builder.Append("\\n"); break;
+                    case '\r': builder.Append("\\r"); break;
+                    case '\t': builder.Append("\\t"); break;
+                    case '\b': builder.Append("\\b"); break;
+                    case '\f': builder.Append("\\f"); break;
+                    default:
+                        if (c < 0x20)
+                        {
+                            builder.Append("\\u").Append(((int)c).ToString("x4", System.Globalization.CultureInfo.InvariantCulture));
+                        }
+                        else
+                        {
+                            builder.Append(c);
+                        }
+                        break;
+                }
+            }
+            builder.Append('"');
+        }
+
+        /// <summary>
         /// Get the JSON property name corresponding to the type property
         /// </summary>
         /// <param name="propertyInfo">The property</param>

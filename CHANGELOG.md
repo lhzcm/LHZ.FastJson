@@ -6,6 +6,11 @@ This document records important changes to LHZ.FastJson.
 
 ## Unreleased
 
+### Fixes
+
+- Escape sequences in property names and dictionary keys (`\"`, `\\`, `\n`, `\uXXXX`) are now decoded by `JsonConvert.Deserialize<T>` and by the untyped parser (`JsonReader`). Before, `\"` made the parse fail and the other sequences were kept as literal text, so a dictionary key or a `[JsonProperty]` name with special characters could not be read back after being serialized.
+- `[JsonProperty]` names and the property names of `JsonContent` are now escaped when written. Before, a name containing a quote or a backslash produced invalid JSON.
+
 ## 3.0.2 - 2026-12-04
 
 This release adds support for JSON comments and fixes floating-point round-trip issues.

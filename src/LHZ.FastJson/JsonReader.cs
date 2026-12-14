@@ -261,6 +261,14 @@ namespace LHZ.FastJson
                     MoveNext(1);
                     return new JsonClass.JsonPropertyName(new JsonClass.Internal.StringView(_jsonString, startIndex, length), (int)hash);
                 }
+                if (*_curPoint == '\\')
+                {
+                    //The name contains escape sequences: decode it, so it is compared and hashed like any other name
+                    _curPoint = _startPoint + startIndex - 1;
+                    var literal = ReadStringLiteral(startIndex - 1, out int literalLength);
+                    string name = (string)new JsonClass.Internal.JsonString(literal, literalLength).Value;
+                    return new JsonClass.JsonPropertyName(new JsonClass.Internal.StringView(name));
+                }
                 hash = (hash << 5) + hash + (*_curPoint);
                 _curPoint++;
             }

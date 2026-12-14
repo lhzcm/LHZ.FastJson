@@ -29,10 +29,10 @@ namespace LHZ.FastJson.Json
 
         //The dictionary serializers are looked up once: the generic one is closed over the
         //dictionary's key/value types when the property expression is built.
-        public static readonly MethodInfo DictionarySerializer = typeof(JsonSerializer).GetMethod(
+        internal static readonly MethodInfo DictionarySerializer = typeof(JsonSerializer).GetMethod(
             "SerializeDictionary", BindingFlags.NonPublic | BindingFlags.Instance, null, new Type[] { typeof(IDictionary) }, null);
 
-        public static readonly MethodInfo GenericDictionarySerializer = typeof(JsonSerializer)
+        internal static readonly MethodInfo GenericDictionarySerializer = typeof(JsonSerializer)
             .GetMethods(BindingFlags.NonPublic | BindingFlags.Instance)
             .First(n => n.Name == "SerializeDictionary" && n.IsGenericMethod);
 
@@ -118,7 +118,6 @@ namespace LHZ.FastJson.Json
             {
                 return action;
             }
-            var exp = CreateSerializationExpression(objType);
             action = CreateSerializationExpression(objType).Compile();
             cache[objType] = action;
             return action;

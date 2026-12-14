@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Runtime.ExceptionServices;
+using LHZ.FastJson.Exceptions;
 using LHZ.FastJson.Json.Attributes;
+using LHZ.FastJson.JsonClass;
 using NUnit.Framework;
 
 namespace LHZ.FastJson.UnitTest
@@ -62,11 +64,108 @@ namespace LHZ.FastJson.UnitTest
 
     /// <summary>
     /// 属性名 / 字典键里的转义序列没有被还原：\" 会让解析失败，\\、\n、\uXXXX 会原样保留反斜杠文本。
-    /// 序列化时会转义这些字符，所以含特殊字符的键无法往返。
+    /// 序列化时会转义这些字符，所以含特殊字符的键无法往返。（已修复，保留为回归测试。）
     /// </summary>
-    [Ignore("已知问题：对象属性名和字典键中的转义序列（\\\"、\\\\、\\n、\\uXXXX）没有被还原。")]
     public class EscapedPropertyNameKnownIssueTests
     {
+        [Test]
+        public void UntypedReaderDecodesEscapedPropertyNames()
+        {
+            var tree = JsonConvert.Deserialize("{\"a\\\"b\":1,\"\\u0041\":2,\"c\\\\d\":3}");
+            Assert.That(tree["a\"b"].Value.ToString(), Is.EqualTo("1"));
+            Assert.That(tree["A"].Value.ToString(), Is.EqualTo("2"));
+            Assert.That(tree["c\\d"].Value.ToString(), Is.EqualTo("3"));
+        }
+
+        [Test]
+        public void UntypedTreeWithSpecialPropertyNamesWritesValidJson()
+        {
+            const string json = "{\"a\\\"b\":1,\"c\\\\d\":2,\"e\\nf\":3}";
+            Assert.That(JsonConvert.Deserialize(json).ToString(), Is.EqualTo(json));
+        }
+
+        [Test]
+        public void BuiltTreeEscapesPropertyNames()
+        {
+            var content = new JsonContent();
+            content.AddJsonProperty("a\"b", new JsonNumber(1));
+            Assert.That(content.ToString(), Is.EqualTo("{\"a\\\"b\":1}"));
+        }
+
+        [TestCase(0x00, "{\"\\u0000\":1}")]
+        [TestCase(0x01, "{\"\\u0001\":1}")]
+        [TestCase(0x1f, "{\"\\u001f\":1}")]
+        [TestCase(0x0a, "{\"\\n\":1}")]
+        [TestCase(0x09, "{\"\\t\":1}")]
+        public void ControlCharactersInPropertyNamesAreEscapedAndRoundTrip(int code, string expected)
+        {
+            string name = ((char)code).ToString();
+            var content = new JsonContent();
+            content.AddJsonProperty(name, new JsonNumber(1));
+            Assert.That(content.ToString(), Is.EqualTo(expected));
+
+            var back = JsonConvert.Deserialize<Dictionary<string, int>>(expected);
+            Assert.That(back.Keys, Is.EqualTo(new[] { name }));
+        }
+
+        public class KnownIssueHanzi
+        {
+            [JsonProperty("字")]
+            public int Value { get; set; }
+        }
+
+        [Test]
+        public void UnicodeEscapeOfNonAsciiCharacterInDictionaryKey()
+        {
+            var map = KnownIssueSupport.De<Dictionary<string, int>>("{'\\u5b57':1}");
+            Assert.That(map.Keys, Is.EqualTo(new[] { "字" }));
+        }
+
+        [Test]
+        public void UnicodeEscapeOfNonAsciiCharacterInUntypedTree()
+        {
+            var tree = JsonConvert.Deserialize("{\"\\u5b57\":1}");
+            Assert.That(tree["字"].Value.ToString(), Is.EqualTo("1"));
+            Assert.That(tree.ToString(), Is.EqualTo("{\"字\":1}"));
+        }
+
+        [Test]
+        public void UnicodeEscapeOfNonAsciiCharacterMatchesJsonPropertyName()
+        {
+            Assert.That(JsonConvert.Deserialize<KnownIssueHanzi>("{\"\\u5b57\":7}").Value, Is.EqualTo(7));
+            Assert.That(JsonConvert.Deserialize<KnownIssueHanzi>("{\"字\":8}").Value, Is.EqualTo(8));
+        }
+
+        [Test]
+        public void NonAsciiPropertyNameRoundTrips()
+        {
+            string json = JsonConvert.Serialize(new KnownIssueHanzi { Value = 9 });
+            Assert.That(json, Is.EqualTo("{\"字\":9}"));
+            Assert.That(JsonConvert.Deserialize<KnownIssueHanzi>(json).Value, Is.EqualTo(9));
+        }
+
+        [Test]
+        public void UnicodeEscapeOfNonAsciiCharacterInStringValue()
+        {
+            Assert.That(JsonConvert.Deserialize<string>("\"\\u5b57\""), Is.EqualTo("字"));
+            Assert.That(JsonConvert.Deserialize("\"\\u5b57\"").Value, Is.EqualTo("字"));
+        }
+
+        [Test]
+        public void EscapedPropertyNameWithoutColonIsRejected()
+        {
+            Assert.Throws<JsonReadException>(() => JsonConvert.Deserialize<Dictionary<string, int>>("{\"a\\n\"}"));
+            Assert.Throws<JsonReadException>(() => JsonConvert.Deserialize<Dictionary<string, int>>("{\"a\\n\""));
+            Assert.Throws<JsonReadException>(() => JsonConvert.Deserialize<Dictionary<string, int>>("{\"a\\n"));
+        }
+
+        [Test]
+        public void JsonPropertyNameWithSpecialCharactersRoundTrips()
+        {
+            var back = JsonConvert.Deserialize<KnownIssueRenamed>(JsonConvert.Serialize(new KnownIssueRenamed { Value = 7 }));
+            Assert.That(back.Value, Is.EqualTo(7));
+        }
+
         [Test]
         public void EscapedQuoteInDictionaryKey()
         {

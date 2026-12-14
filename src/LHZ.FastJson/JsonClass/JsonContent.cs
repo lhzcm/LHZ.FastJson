@@ -65,9 +65,7 @@ namespace LHZ.FastJson.JsonClass
             stringBuilder.Append('{');
             foreach (var item in this)
             {
-                stringBuilder.Append('"');
-                stringBuilder.Append(item.Key);
-                stringBuilder.Append('"');
+                LHZ.FastJson.Json.Utils.JsonUtility.AppendQuoted(stringBuilder, item.Key.ToString());
                 stringBuilder.Append(':');
                 item.Value.ToStringBuilder(stringBuilder);
                 stringBuilder.Append(',');
