@@ -142,6 +142,12 @@ namespace LHZ.FastJson.Json
                 case ObjectType.SByte:
                     return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Call(
                         ((Func<JsonDirectReader, sbyte>)ConvertToSByte).Method, jsonObjectParameter), jsonObjectParameter);
+                case ObjectType.DateTimeOffset:
+                    return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Call(
+                        ((Func<JsonDirectReader, DateTimeOffset>)ConvertToDateTimeOffset).Method, jsonObjectParameter), jsonObjectParameter);
+                case ObjectType.TimeSpan:
+                    return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Call(
+                        ((Func<JsonDirectReader, TimeSpan>)ConvertToTimeSpan).Method, jsonObjectParameter), jsonObjectParameter);
                 case ObjectType.String:
                     return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Call( 
                         ((Func<JsonDirectReader, string>)ConvertToString).Method, jsonObjectParameter),  jsonObjectParameter);
@@ -656,6 +662,48 @@ namespace LHZ.FastJson.Json
             {
                 throw JsonExceptions.InvalidNumber(position, number.ToString(), typeof(SByte), e);
             }
+        }
+
+        /// <summary>
+        /// Parse to DateTimeOffset type: an ISO 8601 string. The offset is kept; a string without an offset is read with the local offset.
+        /// </summary>
+        /// <param name="jsonDirectReader">JSON Direct Reader</param>
+        /// <returns></returns>
+        private static DateTimeOffset ConvertToDateTimeOffset(JsonDirectReader jsonDirectReader)
+        {
+            if (jsonDirectReader.JsonType != JsonType.String)
+            {
+                throw JsonExceptions.TypeMismatch(jsonDirectReader, JsonType.String, typeof(DateTimeOffset));
+            }
+            int position = jsonDirectReader.Position;
+            string text = jsonDirectReader.ReadString();
+            DateTimeOffset result;
+            if (DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out result))
+            {
+                return result;
+            }
+            throw JsonExceptions.InvalidDateTimeOffset(position, text);
+        }
+
+        /// <summary>
+        /// Parse to TimeSpan type: the invariant format <c>[-][d.]hh:mm:ss[.fffffff]</c>
+        /// </summary>
+        /// <param name="jsonDirectReader">JSON Direct Reader</param>
+        /// <returns></returns>
+        private static TimeSpan ConvertToTimeSpan(JsonDirectReader jsonDirectReader)
+        {
+            if (jsonDirectReader.JsonType != JsonType.String)
+            {
+                throw JsonExceptions.TypeMismatch(jsonDirectReader, JsonType.String, typeof(TimeSpan));
+            }
+            int position = jsonDirectReader.Position;
+            string text = jsonDirectReader.ReadString();
+            TimeSpan result;
+            if (TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out result))
+            {
+                return result;
+            }
+            throw JsonExceptions.InvalidTimeSpan(position, text);
         }
 
         /// <summary>

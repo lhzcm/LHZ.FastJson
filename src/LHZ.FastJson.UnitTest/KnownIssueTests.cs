@@ -408,9 +408,8 @@ namespace LHZ.FastJson.UnitTest
     }
 
     /// <summary>
-    /// DateTimeOffset / TimeSpan 被当成普通对象序列化成一大堆属性（Ticks、TotalDays ...），读不回来。
+    /// DateTimeOffset / TimeSpan 被当成普通对象序列化成一大堆属性（Ticks、TotalDays ...），读不回来。（已修复，保留为回归测试。）
     /// </summary>
-    [Ignore("已知问题：不支持 DateTimeOffset / TimeSpan（被展开成属性对象，无法往返）。")]
     public class DateTimeOffsetKnownIssueTests
     {
         [Test]

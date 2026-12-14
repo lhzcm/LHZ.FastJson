@@ -56,5 +56,9 @@ namespace LHZ.FastJson.Enum
         Nullable = 2097152,
         /// <summary>SByte</summary>
         SByte = 4194304,
+        /// <summary>DateTimeOffset</summary>
+        DateTimeOffset = 8388608,
+        /// <summary>TimeSpan</summary>
+        TimeSpan = 16777216,
     }
 }

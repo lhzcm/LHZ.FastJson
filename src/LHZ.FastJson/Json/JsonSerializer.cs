@@ -80,6 +80,8 @@ namespace LHZ.FastJson.Json
             internal static readonly MethodInfo SerializeEnum = Get(nameof(JsonSerializer.SerializeEnum));
             internal static readonly MethodInfo SerializeGuid = Get(nameof(JsonSerializer.SerializeGuid));
             internal static readonly MethodInfo SerializeSByte = Get(nameof(JsonSerializer.SerializeSByte));
+            internal static readonly MethodInfo SerializeDateTimeOffset = Get(nameof(JsonSerializer.SerializeDateTimeOffset));
+            internal static readonly MethodInfo SerializeTimeSpan = Get(nameof(JsonSerializer.SerializeTimeSpan));
             internal static readonly MethodInfo SerializeString = Get(nameof(JsonSerializer.SerializeString));
             internal static readonly MethodInfo SerializeAny = Get(nameof(JsonSerializer.SerializeAny));
             internal static readonly MethodInfo SerializeEnumerable = Get(nameof(JsonSerializer.SerializeEnumerable));
@@ -394,6 +396,26 @@ namespace LHZ.FastJson.Json
             }
             DateTimeFormatter.WriteIsoQuoted(_jsonStrBuilder, obj, _dateTimeBuffer);
         }
+        /// <summary>
+        /// DateTimeOffset type serialization: an ISO 8601 string that keeps the offset
+        /// (<c>2024-01-02T03:04:05.678+08:00</c>; fractional seconds up to 7 digits, trailing zeros omitted).
+        /// <see cref="JsonConvertOptions.DateTimeFormat"/> only applies to DateTime: a custom DateTime format would drop the offset.
+        /// </summary>
+        /// <param name="obj">Object to serialize</param>
+        private void SerializeDateTimeOffset(DateTimeOffset obj)
+        {
+            SerializeString(obj.ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>
+        /// TimeSpan type serialization: the invariant constant format (<c>[-][d.]hh:mm:ss[.fffffff]</c>)
+        /// </summary>
+        /// <param name="obj">Object to serialize</param>
+        private void SerializeTimeSpan(TimeSpan obj)
+        {
+            SerializeString(obj.ToString("c", CultureInfo.InvariantCulture));
+        }
+
         /// <summary>
         /// JSON node serialization: the node already holds its JSON text, so it is appended as-is
         /// </summary>

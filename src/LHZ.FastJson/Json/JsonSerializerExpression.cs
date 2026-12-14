@@ -160,6 +160,8 @@ namespace LHZ.FastJson.Json
                 case ObjectType.Enum: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeEnum, Expression.Convert(objParameter, typeof(System.Enum))); 
                 case ObjectType.Guid: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeGuid, objParameter); 
                 case ObjectType.SByte: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeSByte, objParameter);
+                case ObjectType.DateTimeOffset: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeDateTimeOffset, objParameter);
+                case ObjectType.TimeSpan: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeTimeSpan, objParameter);
                 case ObjectType.String: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeString, objParameter); 
                 case ObjectType.Nullable:
                     { 

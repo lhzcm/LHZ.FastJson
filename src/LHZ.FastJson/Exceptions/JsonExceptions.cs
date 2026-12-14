@@ -342,6 +342,18 @@ namespace LHZ.FastJson.Exceptions
                 "The string '" + text + "' cannot be parsed as a DateTime" + At(position));
         }
 
+        public static JsonDirectDeserializationException InvalidDateTimeOffset(int position, string text)
+        {
+            return new JsonDirectDeserializationException(position, JsonType.String, typeof(DateTimeOffset),
+                "The string '" + text + "' cannot be parsed as a DateTimeOffset" + At(position));
+        }
+
+        public static JsonDirectDeserializationException InvalidTimeSpan(int position, string text)
+        {
+            return new JsonDirectDeserializationException(position, JsonType.String, typeof(TimeSpan),
+                "The string '" + text + "' cannot be parsed as a TimeSpan" + At(position));
+        }
+
         public static JsonDirectDeserializationException InvalidDictionaryKey(JsonDirectReader reader, Type dictionaryType, Type keyType, string key, Exception innerException)
         {
             return new JsonDirectDeserializationException(reader.Position, JsonType.Content, dictionaryType,
