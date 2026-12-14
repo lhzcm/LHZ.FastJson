@@ -42,7 +42,7 @@ namespace LHZ.FastJson.Json
             if (typeof(IJsonObject).IsAssignableFrom(_type))
             {
                 return Expression.Lambda<Action<JsonSerializer, T>>(
-                    Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeJsonObject", BindingFlags.NonPublic | BindingFlags.Instance), objParameter),
+                    Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeJsonObject, objParameter),
                     serializerObjParameter, objParameter);
             }
             //Expression
@@ -89,7 +89,7 @@ namespace LHZ.FastJson.Json
                 throw JsonExceptions.DuplicatePropertyName(type, samePropertyName);
             }
             //Add left brace for JSON object type
-            expList.Add(Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("AppendCharToStringBuilder", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Constant('{')));
+            expList.Add(Expression.Call(serializerObjParameter, JsonSerializer.Methods.AppendCharToStringBuilder, Expression.Constant('{')));
 
             foreach (var item in properties)
             {
@@ -100,34 +100,34 @@ namespace LHZ.FastJson.Json
                 //Custom property name handling
                 string jsonPropertyName = JsonUtility.GetPropertyName(item, caseStyle);
                 //Add property name
-                expList.Add(Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("AppendStringToStringBuilder", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Constant(QuotePropertyName(jsonPropertyName))));
+                expList.Add(Expression.Call(serializerObjParameter, JsonSerializer.Methods.AppendStringToStringBuilder, Expression.Constant(QuotePropertyName(jsonPropertyName))));
                 exp  = CallBaseTypeMethodExpression(propertyType, serializerObjParameter, Expression.Property(objParameter, item));
                 if (exp == null)
                 {
                     if (propertyType.IsValueType || propertyType.IsSealed)
                     {
-                        exp = Expression.Call(typeof(JsonSerializerExpression<>).MakeGenericType(propertyType).GetMethod("Serialize", BindingFlags.Public | BindingFlags.Static), serializerObjParameter, Expression.Property(objParameter, item));
+                        exp = Expression.Call(JsonSerializer.Methods.SerializeOf(propertyType), serializerObjParameter, Expression.Property(objParameter, item));
                     }
                     else
                     {
-                        exp = Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeAny", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Property(objParameter, item));
+                        exp = Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeAny, Expression.Property(objParameter, item));
                     }
                 }
                 expList.Add(exp);
                 //Check if it is the last field; if not, add ","
                 if (properties.IndexOf(item) < properties.Count - 1)
                 {
-                    expList.Add(Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("AppendCharToStringBuilder", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Constant(',')));
+                    expList.Add(Expression.Call(serializerObjParameter, JsonSerializer.Methods.AppendCharToStringBuilder, Expression.Constant(',')));
                 }
             }
             //Circular reference check
             if (!type.IsValueType)
             {
-                expList.Insert(0, Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("ReferenceStackPush", BindingFlags.NonPublic | BindingFlags.Instance), objParameter));
-                expList.Add(Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("ReferenceStackPop", BindingFlags.NonPublic | BindingFlags.Instance)));
+                expList.Insert(0, Expression.Call(serializerObjParameter, JsonSerializer.Methods.ReferenceStackPush, objParameter));
+                expList.Add(Expression.Call(serializerObjParameter, JsonSerializer.Methods.ReferenceStackPop));
             }
 
-           expList.Add(Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("AppendCharToStringBuilder", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Constant('}')));
+           expList.Add(Expression.Call(serializerObjParameter, JsonSerializer.Methods.AppendCharToStringBuilder, Expression.Constant('}')));
            return  Expression.Lambda<Action<JsonSerializer, T>>(Expression.Block(expList.ToArray()), serializerObjParameter, objParameter);
         }
         /// <summary>
@@ -144,30 +144,30 @@ namespace LHZ.FastJson.Json
             ObjectType objectType = GetObjectType(type);
             switch (objectType)
             {
-                case ObjectType.Boolean: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeBoolean", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Int32: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeInt32", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Int64: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeInt64", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.UInt32: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeUInt32", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.UInt64: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeUInt64", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Int16: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeInt16", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.UInt16: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeUInt16", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Byte: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeByte", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Char: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeChar", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Float: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeFloat", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Double: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeDouble", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Decimal: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeDecimal", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.DateTime: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeDateTime", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.Enum: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeEnum", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Convert(objParameter, typeof(System.Enum))); 
-                case ObjectType.Guid: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeGuid", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
-                case ObjectType.String: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeString", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
+                case ObjectType.Boolean: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeBoolean, objParameter); 
+                case ObjectType.Int32: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeInt32, objParameter); 
+                case ObjectType.Int64: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeInt64, objParameter); 
+                case ObjectType.UInt32: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeUInt32, objParameter); 
+                case ObjectType.UInt64: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeUInt64, objParameter); 
+                case ObjectType.Int16: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeInt16, objParameter); 
+                case ObjectType.UInt16: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeUInt16, objParameter); 
+                case ObjectType.Byte: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeByte, objParameter); 
+                case ObjectType.Char: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeChar, objParameter); 
+                case ObjectType.Float: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeFloat, objParameter); 
+                case ObjectType.Double: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeDouble, objParameter); 
+                case ObjectType.Decimal: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeDecimal, objParameter); 
+                case ObjectType.DateTime: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeDateTime, objParameter); 
+                case ObjectType.Enum: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeEnum, Expression.Convert(objParameter, typeof(System.Enum))); 
+                case ObjectType.Guid: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeGuid, objParameter); 
+                case ObjectType.String: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeString, objParameter); 
                 case ObjectType.Nullable:
                     { 
-                        var nullExp = Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeAny", BindingFlags.NonPublic | BindingFlags.Instance), Expression.Constant(null));
-                        var valueExp = Expression.Call(typeof(JsonSerializerExpression<>).MakeGenericType(type.GetGenericArguments().First()).GetMethod("Serialize", BindingFlags.Public | BindingFlags.Static), serializerObjParameter, Expression.Property(objParameter, "Value"));
+                        var nullExp = Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeAny, Expression.Constant(null));
+                        var valueExp = Expression.Call(JsonSerializer.Methods.SerializeOf(type.GetGenericArguments().First()), serializerObjParameter, Expression.Property(objParameter, "Value"));
                         return Expression.IfThenElse(Expression.Property(objParameter, type, "HasValue"), valueExp, nullExp);
                     } 
                 case ObjectType.Dictionary: return CreateDictionarySerializationExpression(serializerObjParameter, type, objParameter);
-                case ObjectType.Enumerable: return Expression.Call(serializerObjParameter, typeof(JsonSerializer).GetMethod("SerializeEnumerable", BindingFlags.NonPublic | BindingFlags.Instance), objParameter); 
+                case ObjectType.Enumerable: return Expression.Call(serializerObjParameter, JsonSerializer.Methods.SerializeEnumerable, objParameter); 
                 default: return null;
             }
         }

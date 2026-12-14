@@ -36,6 +36,56 @@ namespace LHZ.FastJson.Json
             .GetMethods(BindingFlags.NonPublic | BindingFlags.Instance)
             .First(n => n.Name == "SerializeDictionary" && n.IsGenericMethod);
 
+        /// <summary>
+        /// The serializer methods that the compiled expressions call. They are looked up once, by name of the member,
+        /// so that renaming a method updates the lookup and a stale name fails at compile time.
+        /// </summary>
+        internal static class Methods
+        {
+            private static MethodInfo Get(string name)
+            {
+                var method = typeof(JsonSerializer).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance);
+                if (method == null)
+                {
+                    throw new InvalidOperationException("The serializer method " + name + " was not found.");
+                }
+                return method;
+            }
+
+            /// <summary>
+            /// The static Serialize method of the compiled serializer of the given type.
+            /// </summary>
+            internal static MethodInfo SerializeOf(Type type)
+            {
+                return typeof(JsonSerializerExpression<>).MakeGenericType(type)
+                    .GetMethod(nameof(JsonSerializerExpression<object>.Serialize), BindingFlags.Public | BindingFlags.Static);
+            }
+
+            internal static readonly MethodInfo ReferenceStackPush = Get(nameof(JsonSerializer.ReferenceStackPush));
+            internal static readonly MethodInfo ReferenceStackPop = Get(nameof(JsonSerializer.ReferenceStackPop));
+            internal static readonly MethodInfo SerializeBoolean = Get(nameof(JsonSerializer.SerializeBoolean));
+            internal static readonly MethodInfo SerializeByte = Get(nameof(JsonSerializer.SerializeByte));
+            internal static readonly MethodInfo SerializeChar = Get(nameof(JsonSerializer.SerializeChar));
+            internal static readonly MethodInfo SerializeInt16 = Get(nameof(JsonSerializer.SerializeInt16));
+            internal static readonly MethodInfo SerializeUInt16 = Get(nameof(JsonSerializer.SerializeUInt16));
+            internal static readonly MethodInfo SerializeInt32 = Get(nameof(JsonSerializer.SerializeInt32));
+            internal static readonly MethodInfo SerializeUInt32 = Get(nameof(JsonSerializer.SerializeUInt32));
+            internal static readonly MethodInfo SerializeInt64 = Get(nameof(JsonSerializer.SerializeInt64));
+            internal static readonly MethodInfo SerializeUInt64 = Get(nameof(JsonSerializer.SerializeUInt64));
+            internal static readonly MethodInfo SerializeFloat = Get(nameof(JsonSerializer.SerializeFloat));
+            internal static readonly MethodInfo SerializeDouble = Get(nameof(JsonSerializer.SerializeDouble));
+            internal static readonly MethodInfo SerializeDecimal = Get(nameof(JsonSerializer.SerializeDecimal));
+            internal static readonly MethodInfo SerializeDateTime = Get(nameof(JsonSerializer.SerializeDateTime));
+            internal static readonly MethodInfo SerializeJsonObject = Get(nameof(JsonSerializer.SerializeJsonObject));
+            internal static readonly MethodInfo SerializeEnum = Get(nameof(JsonSerializer.SerializeEnum));
+            internal static readonly MethodInfo SerializeGuid = Get(nameof(JsonSerializer.SerializeGuid));
+            internal static readonly MethodInfo SerializeString = Get(nameof(JsonSerializer.SerializeString));
+            internal static readonly MethodInfo SerializeAny = Get(nameof(JsonSerializer.SerializeAny));
+            internal static readonly MethodInfo SerializeEnumerable = Get(nameof(JsonSerializer.SerializeEnumerable));
+            internal static readonly MethodInfo AppendCharToStringBuilder = Get(nameof(JsonSerializer.AppendCharToStringBuilder));
+            internal static readonly MethodInfo AppendStringToStringBuilder = Get(nameof(JsonSerializer.AppendStringToStringBuilder));
+        }
+
         private static ConcurrentDictionary<Type, Action<JsonSerializer, object>>[] CreateSerializationActionCaches()
         {
             var caches = new ConcurrentDictionary<Type, Action<JsonSerializer, object>>[JsonConvertOptions.CaseStyleCount];
@@ -136,7 +186,7 @@ namespace LHZ.FastJson.Json
             //Convert to target object
             var obj = Expression.Convert(objParameter, objType);
             //Expression
-            Expression exp = Expression.Call(typeof(JsonSerializerExpression<>).MakeGenericType(objType).GetMethod("Serialize", BindingFlags.Public | BindingFlags.Static), serializerObjParameter, obj);
+            Expression exp = Expression.Call(Methods.SerializeOf(objType), serializerObjParameter, obj);
             return Expression.Lambda<Action<JsonSerializer, object>>(exp, serializerObjParameter, objParameter);
         }
         /// <summary>
