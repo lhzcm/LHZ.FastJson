@@ -3,13 +3,13 @@
     <TARGETFRAMEWORKS>NET40;NET45;NET46;NETSTANDARD2.0;NET5;NET6;NET10.0</TARGETFRAMEWORKS>
     <!--<TargetFramework>NETSTANDARD2.0</TargetFramework>-->
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>3.0.2</Version>
+    <Version>3.0.3</Version>
     <Authors>LHZ</Authors>
     <Description>Lightweight and convenient tool for JSON serialization and deserialization</Description>
     <PackageIcon>logo.png</PackageIcon>
     <RepositoryType>Git</RepositoryType>
     <RepositoryUrl>https://github.com/lhzcm/LHZ.FastJson</RepositoryUrl>
-    <PackageReleaseNotes>3.0.2: JSON comments (single-line // and multi-line /* */) are now supported and automatically skipped during parsing; fixed double and float round-trip issues on .NET Framework (now writes with 17/9 significant digits when needed); fixed negative zero handling on .NET Framework. See CHANGELOG.md for details.</PackageReleaseNotes>
+    <PackageReleaseNotes>3.0.3: sbyte, DateTimeOffset, TimeSpan, HashSet&lt;T&gt;/SortedSet&lt;T&gt;/LinkedList&lt;T&gt;/ISet&lt;T&gt; are now supported; property names and dictionary keys with escape sequences are read and written correctly; enums of every underlying type are read back; serializing NaN or Infinity now throws JsonSerializationException instead of writing invalid JSON. See CHANGELOG.md for details.</PackageReleaseNotes>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <PackageReadmeFile>README.md</PackageReadmeFile>

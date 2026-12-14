@@ -6,7 +6,17 @@
 
 ## 未发布
 
-### 新功能
+## 3.0.3 - 2026-12-14
+
+此版本新增对 `sbyte`、`DateTimeOffset`、`TimeSpan` 和集合类型的支持，并修复带转义序列的属性名、非有限数字和枚举的问题。
+
+### 不兼容变更
+
+- 序列化 `NaN` 或无穷大的 `float` / `double` 现在会抛出 `JsonSerializationException`。此前会写出裸的 `NaN` / `Infinity`，它们不是合法的 JSON。
+- 实现了 `ICollection<T>` 且有无参构造函数的类，现在按 JSON 数组读取，而不再按 JSON 对象读取（见下面的集合支持）。
+- `JsonSerializer.DictionarySerializer` 和 `JsonSerializer.GenericDictionarySerializer` 不再是公开成员。它们没有文档，只用于构建编译后的序列化器。
+
+### 新增功能
 
 - 支持 `sbyte`：写成数字，读取时检查范围（超出 -128..127 会抛出 `JsonDeserializationException`）。此前会被写成 `{}`，且无法读回。
 - `DateTimeOffset` 写成保留偏移量的 ISO 8601 字符串（`"2024-01-02T03:04:05.678+08:00"`，小数秒最多 7 位，省略末尾的 0），读取时还原相同的偏移量。不带偏移量的字符串按本地偏移量读取。`JsonConvertOptions.DateTimeFormat` 只对 `DateTime` 生效，因为自定义格式会丢失偏移量。此前会被写成带结构体各属性（`Ticks`、`TotalDays` 等）的对象，且无法读回。
@@ -17,6 +27,7 @@
 
 - `JsonConvert.Deserialize<T>` 和无类型解析器（`JsonReader`）现在会还原属性名和字典键中的转义序列（`\"`、`\\`、`\n`、`\uXXXX`）。此前 `\"` 会导致解析失败，其他转义序列会按原文保留，所以含特殊字符的字典键或 `[JsonProperty]` 名称序列化后无法读回。
 - 写出 `[JsonProperty]` 名称和 `JsonContent` 的属性名时现在会转义。此前名称中含引号或反斜杠会生成非法 JSON。
+- 读取所有底层类型的枚举（`byte`、`sbyte`、`short`、`ushort`、`uint`、`long`、`ulong`），包括大于 `long.MaxValue` 的 `ulong` 值。数字不再要求必须是枚举的已定义成员，所以 `[Flags]` 组合值和新版本枚举新增的值不再被拒绝。
 
 ## 3.0.2 - 2026-12-04
 
@@ -137,7 +148,7 @@
 - 新增基于 `JsonDirectReader` 和 `JsonDirectDeserialzerExpression` 的直读反序列化，取代原先“先解析后转换”的两阶段流程。`JsonDeserializer<T>` 现在直接从原始 JSON 字符串反序列化。
 - 反序列化支持部分 JSON 输入。
 
-### 破坏性变更
+### 不兼容变更
 
 - 移除 `JsonDeserializer<T>` 的 `IJsonObject` 和 `JsonReader` 构造函数，仅保留 `string` 构造函数。
 - 移除 `JsonCommonExtend.ToObject<T>()` 扩展方法。
@@ -191,7 +202,7 @@
 - **线程安全表达式缓存**：`JsonDeserialzerExpression` 现使用 `Interlocked` 进行并发字典访问，减少首次反序列化时的竞态风险。
 - `StringView` 从全局命名空间移至 `LHZ.FastJson.JsonClass`，实现正确的命名空间作用域。
 
-### 破坏性变更
+### 不兼容变更
 
 - `JsonBoolean` 和 `JsonNull` 的构造函数现为 `internal`。请改用 `JsonBoolean.True`、`JsonBoolean.False` 或 `JsonNull.Null` 静态属性。
 - 移除 `JsonString` 中已弃用的 `GetValue()` 方法，请使用 `.Value` 或 `.ToString()`。

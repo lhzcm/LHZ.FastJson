@@ -6,6 +6,16 @@ This document records important changes to LHZ.FastJson.
 
 ## Unreleased
 
+## 3.0.3 - 2026-12-14
+
+This release adds `sbyte`, `DateTimeOffset`, `TimeSpan` and set collections, and fixes property names with escape sequences, non-finite numbers and enums.
+
+### Breaking changes
+
+- Serializing a `float` or `double` that is `NaN` or infinite now throws `JsonSerializationException`. It used to write the bare tokens `NaN` / `Infinity`, which are not valid JSON.
+- A class that implements `ICollection<T>` and has a default constructor is now read from a JSON array instead of a JSON object (see the collection support below).
+- `JsonSerializer.DictionarySerializer` and `JsonSerializer.GenericDictionarySerializer` are no longer public. They were undocumented and only used to build the compiled serializers.
+
 ### Features
 
 - `sbyte` is supported: it is written as a number and read back with a range check (a value outside -128..127 is a `JsonDeserializationException`). Before, it was written as `{}` and could not be read.
@@ -17,6 +27,7 @@ This document records important changes to LHZ.FastJson.
 
 - Escape sequences in property names and dictionary keys (`\"`, `\\`, `\n`, `\uXXXX`) are now decoded by `JsonConvert.Deserialize<T>` and by the untyped parser (`JsonReader`). Before, `\"` made the parse fail and the other sequences were kept as literal text, so a dictionary key or a `[JsonProperty]` name with special characters could not be read back after being serialized.
 - `[JsonProperty]` names and the property names of `JsonContent` are now escaped when written. Before, a name containing a quote or a backslash produced invalid JSON.
+- Enums of every underlying type (`byte`, `sbyte`, `short`, `ushort`, `uint`, `long`, `ulong`) are read back, including `ulong` values above `long.MaxValue`. A number that is not a defined member is accepted, so `[Flags]` combinations and values added in a later version of the enum are no longer rejected.
 
 ## 3.0.2 - 2026-12-04
 
