@@ -192,7 +192,7 @@ namespace LHZ.FastJson.Json
                 return ObjectType.Enum;
             else if (type == typeof(Guid))
                 return ObjectType.Guid;
-            else if (typeof(IDictionary).IsAssignableFrom(type) || TryGetDictionaryTypes(type, out _, out _))
+            else if (typeof(IDictionary).IsAssignableFrom(type) || JsonTypeInspector.TryGetDictionaryTypes(type, out _, out _))
                 return ObjectType.Dictionary;
             else if (typeof(IEnumerable).IsAssignableFrom(type))
                 return ObjectType.Enumerable;
@@ -200,52 +200,6 @@ namespace LHZ.FastJson.Json
                 return ObjectType.Object;
         }
 
-        /// <summary>
-        /// Get the key/value types of a type that is, or implements, a generic dictionary interface.
-        /// </summary>
-        private static bool TryGetDictionaryTypes(Type type, out Type keyType, out Type valueType)
-        {
-            if (IsGenericDictionaryInterface(type))
-            {
-                var arguments = type.GetGenericArguments();
-                keyType = arguments[0];
-                valueType = arguments[1];
-                return true;
-            }
-            foreach (var item in type.GetInterfaces())
-            {
-                if (IsGenericDictionaryInterface(item))
-                {
-                    var arguments = item.GetGenericArguments();
-                    keyType = arguments[0];
-                    valueType = arguments[1];
-                    return true;
-                }
-            }
-            keyType = null;
-            valueType = null;
-            return false;
-        }
-
-        private static bool IsGenericDictionaryInterface(Type type)
-        {
-            if (!type.IsGenericType)
-            {
-                return false;
-            }
-            var definition = type.GetGenericTypeDefinition();
-            if (definition == typeof(IDictionary<,>))
-            {
-                return true;
-            }
-#if NET45_OR_GREATER || NETSTANDARD2_0_OR_GREATER || NETCOREAPP2_0_OR_GREATER
-            if (definition == typeof(IReadOnlyDictionary<,>))
-            {
-                return true;
-            }
-#endif
-            return false;
-        }
         /// <summary>
         /// Create the expression that serializes a dictionary value.
         /// Types that are, or implement, a generic dictionary interface (a property declared
@@ -255,7 +209,7 @@ namespace LHZ.FastJson.Json
         private static Expression CreateDictionarySerializationExpression(ParameterExpression thisObjParameter, Type type, Expression value)
         {
             Type keyType, valueType;
-            if (TryGetDictionaryTypes(type, out keyType, out valueType))
+            if (JsonTypeInspector.TryGetDictionaryTypes(type, out keyType, out valueType))
             {
                 var pairType = typeof(KeyValuePair<,>).MakeGenericType(keyType, valueType);
                 var enumerableType = typeof(IEnumerable<>).MakeGenericType(pairType);
