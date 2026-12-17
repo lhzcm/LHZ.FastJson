@@ -85,8 +85,9 @@ namespace LHZ.FastJson.Json.Utils
         /// </summary>
         internal static bool IsGenericList(Type type)
         {
-            //Only interfaces need the default implementation: concrete collection types
-            //(List<T>, HashSet<T>, Queue<T>, ...) are instantiated as they are.
+            //Only interfaces need the default implementation: concrete collection types are created as they are
+            //(List<T>, HashSet<T>, ...) or, when they have no default constructor or no Add (Queue<T>, Stack<T>,
+            //ReadOnlyCollection<T>, ...), from a sequence: see TryGetListConstructedCollection.
             return type.IsInterface && IsListInterface(type);
         }
 
