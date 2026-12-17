@@ -197,20 +197,7 @@ namespace LHZ.FastJson.UnitTest
             Assert.That(character.TargetType, Is.EqualTo(typeof(char)));
             Assert.That(character.Message, Does.Contain("exactly one character"));
         }
-
-        public enum ExByteEnum : byte { A, B }
-
-        [Test]
-        [Ignore("需要允许其他未定义的枚举进行反序列化，比如组合之类的")]
-        public void EnumOfAnotherUnderlyingTypeIsReportedAsDeserializationError()
-        {
-            //Not supported yet (see KnownIssueTests), but it must fail with the library's exception, not a raw ArgumentException
-            var ex = Catch(typeof(ExByteEnum), "1");
-            Assert.That(ex, Is.InstanceOf<JsonDeserializationException>());
-            Assert.That(((JsonDeserializationException)ex).TargetType, Is.EqualTo(typeof(ExByteEnum)));
-            Assert.That(ex.InnerException, Is.InstanceOf<ArgumentException>());
-        }
-
+        
         [Test]
         public void InvalidDictionaryKeysAndDuplicatesAreWrapped()
         {
@@ -226,10 +213,16 @@ namespace LHZ.FastJson.UnitTest
         [Test]
         public void TypesThatCannotBeDeserializedAreReportedWithTheTypeName()
         {
-            var ex = (JsonDeserializationException)Catch(typeof(ReadOnlyCollection<int>), "[1]");
-            Assert.That(ex.TargetType, Is.EqualTo(typeof(ReadOnlyCollection<int>)));
-            Assert.That(ex.Message, Does.Contain("ReadOnlyCollection<Int32>").And.Contain("not supported"));
+            var ex = (JsonDeserializationException)Catch(typeof(ListWithoutDefaultConstructor), "[1]");
+            Assert.That(ex.TargetType, Is.EqualTo(typeof(ListWithoutDefaultConstructor)));
+            Assert.That(ex.Message, Does.Contain("ListWithoutDefaultConstructor").And.Contain("not supported"));
             Assert.That(ex.InnerException, Is.Not.Null);
+        }
+
+        // 一个 IList，但没有无参构造函数，也不是框架里已知可以从序列构造的集合
+        public class ListWithoutDefaultConstructor : List<int>
+        {
+            public ListWithoutDefaultConstructor(int capacity) : base(capacity) { }
         }
 
         [Test]

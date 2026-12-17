@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
@@ -184,7 +186,7 @@ namespace LHZ.FastJson.Json
                 return ObjectType.Dictionary;
             else if (type.IsArray)
                 return ObjectType.Array;
-            else if (typeof(IList).IsAssignableFrom(type) || type == typeof(ICollection) || IsGenericList(type) || IsConcreteGenericCollection(type))
+            else if (typeof(IList).IsAssignableFrom(type) || type == typeof(ICollection) || IsGenericList(type) || IsConcreteGenericCollection(type) || IsListConstructedCollection(type))
                 return ObjectType.List;
             else if (type == typeof(Guid))
                 return ObjectType.Guid;
@@ -284,6 +286,62 @@ namespace LHZ.FastJson.Json
             }
             Type elementType;
             return TryGetCollectionElementType(type, out elementType) && type.GetConstructor(EmptyArray<Type>.Value) != null;
+        }
+
+        /// <summary>
+        /// Whether the type is a framework collection that is created from a sequence instead of being filled with Add.
+        /// </summary>
+        private static bool IsListConstructedCollection(Type type)
+        {
+            Type elementType;
+            ConstructorInfo constructor;
+            bool reverse;
+            return TryGetListConstructedCollection(type, out elementType, out constructor, out reverse);
+        }
+
+        /// <summary>
+        /// Collections that cannot be created empty and filled with Add (<c>ReadOnlyCollection&lt;T&gt;</c> has no default constructor,
+        /// <c>Queue&lt;T&gt;</c>, <c>Stack&lt;T&gt;</c> and the concurrent collections do not implement <c>ICollection&lt;T&gt;</c>), but can be created from a sequence:
+        /// the JSON array is read into a <c>List&lt;T&gt;</c> first and passed to that constructor. Only the framework types themselves are matched, not their subclasses.
+        /// </summary>
+        /// <param name="type">The target type</param>
+        /// <param name="elementType">The element type</param>
+        /// <param name="constructor">The constructor that takes the sequence</param>
+        /// <param name="reverse">
+        /// Whether the list must be reversed first. A stack is written from the top and its constructor pushes in order,
+        /// so reading it back without reversing would turn the stack upside down.
+        /// </param>
+        private static bool TryGetListConstructedCollection(Type type, out Type elementType, out ConstructorInfo constructor, out bool reverse)
+        {
+            elementType = null;
+            constructor = null;
+            reverse = false;
+            if (!type.IsGenericType)
+            {
+                return false;
+            }
+            var definition = type.GetGenericTypeDefinition();
+            Type parameterDefinition;
+            if (definition == typeof(Queue<>) || definition == typeof(ConcurrentQueue<>) || definition == typeof(ConcurrentBag<>))
+            {
+                parameterDefinition = typeof(IEnumerable<>);
+            }
+            else if (definition == typeof(Stack<>) || definition == typeof(ConcurrentStack<>))
+            {
+                parameterDefinition = typeof(IEnumerable<>);
+                reverse = true;
+            }
+            else if (definition == typeof(ReadOnlyCollection<>))
+            {
+                parameterDefinition = typeof(IList<>);
+            }
+            else
+            {
+                return false;
+            }
+            elementType = type.GetGenericArguments()[0];
+            constructor = type.GetConstructor(new Type[] { parameterDefinition.MakeGenericType(elementType) });
+            return constructor != null;
         }
 
         /// <summary>
@@ -955,6 +1013,15 @@ namespace LHZ.FastJson.Json
                 ? collectionElementType
                 : (curType.IsGenericType ? curType.GetGenericArguments().FirstOrDefault() : null);
             var elementType = genericType ?? typeof(object);
+            //Queue<T>, Stack<T>, ReadOnlyCollection<T>, ...: read into a List<T>, then create the collection from it
+            Type constructedElementType;
+            ConstructorInfo constructedBy;
+            bool reverseBeforeConstruct;
+            bool constructedFromList = TryGetListConstructedCollection(curType, out constructedElementType, out constructedBy, out reverseBeforeConstruct);
+            if (constructedFromList)
+            {
+                elementType = constructedElementType;
+            }
 
             var result = Expression.Variable(curType, "result");
             var enumerator = Expression.Variable(typeof(IEnumerator<JsonDirectReader>), "enumerator");
@@ -982,6 +1049,10 @@ namespace LHZ.FastJson.Json
                     var exception = CreateException("NoCollectionImplementation", jsonObjectParameter, curType);
                     return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Throw(exception, curType), jsonObjectParameter);
                 }
+            }
+            if (constructedFromList)
+            {
+                listType = typeof(List<>).MakeGenericType(elementType);
             }
             var list = Expression.Variable(listType, "list");
 
@@ -1013,7 +1084,18 @@ namespace LHZ.FastJson.Json
             loopexpres.Add(Expression.Call(addTarget, addMethod,
                 Expression.Call(typeof(JsonDirectDeserialzerExpression<>).MakeGenericType(elementType).GetMethod("Deserialzer", new Type[] { typeof(JsonDirectReader) }), item)));
             expres.Add(Expression.Loop(Expression.Block(loopexpres), loopLabel));
-            expres.Add(Expression.Assign(result, Expression.Convert(list, curType)));
+            if (constructedFromList)
+            {
+                if (reverseBeforeConstruct)
+                {
+                    expres.Add(Expression.Call(list, listType.GetMethod("Reverse", EmptyArray<Type>.Value)));
+                }
+                expres.Add(Expression.Assign(result, Expression.New(constructedBy, list)));
+            }
+            else
+            {
+                expres.Add(Expression.Assign(result, Expression.Convert(list, curType)));
+            }
             expres.Add(Expression.Label(returnLabel));
             expres.Add(result);
             return Expression.Lambda<Func<JsonDirectReader, T>>(Expression.Block(new ParameterExpression[] { enumerator, item, result, list }, expres), jsonObjectParameter);

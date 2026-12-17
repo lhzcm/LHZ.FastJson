@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using LHZ.FastJson.Exceptions;
@@ -18,6 +20,9 @@ namespace LHZ.FastJson.UnitTest
         public TimeSpan? MaybeSpan { get; set; }
         public HashSet<string> Tags { get; set; }
         public ISet<int> Numbers { get; set; }
+        public Queue<int> Waiting { get; set; }
+        public Stack<string> History { get; set; }
+        public ReadOnlyCollection<string> Names { get; set; }
     }
 
     public class IntSetSubclass : HashSet<int>
@@ -349,6 +354,160 @@ namespace LHZ.FastJson.UnitTest
             Assert.That(JsonConvert.Deserialize<ICollection<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
             Assert.That(JsonConvert.Deserialize<IEnumerable<int>>("[1,2]"), Is.EqualTo(new[] { 1, 2 }));
             Assert.That(JsonConvert.Deserialize<Dictionary<string, int>>("{\"a\":1}")["a"], Is.EqualTo(1));
+        }
+    }
+
+    public class SequenceConstructedCollectionTests
+    {
+        private static List<int> Drain(Stack<int> stack)
+        {
+            var items = new List<int>();
+            while (stack.Count > 0) items.Add(stack.Pop());
+            return items;
+        }
+
+        [Test]
+        public void QueueKeepsItsOrder()
+        {
+            var queue = new Queue<int>(new[] { 3, 1, 2 });
+            Assert.That(JsonConvert.Serialize(queue), Is.EqualTo("[3,1,2]"));
+            var back = JsonConvert.Deserialize<Queue<int>>("[3,1,2]");
+            Assert.That(back, Is.EqualTo(new[] { 3, 1, 2 }));
+            Assert.That(back.Dequeue(), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void StackRoundTripsWithTheSameTop()
+        {
+            var stack = new Stack<int>(new[] { 1, 2, 3 });          // top is 3
+            string json = JsonConvert.Serialize(stack);
+            Assert.That(json, Is.EqualTo("[3,2,1]"));
+            var back = JsonConvert.Deserialize<Stack<int>>(json);
+            Assert.That(back.Peek(), Is.EqualTo(3));
+            Assert.That(Drain(back), Is.EqualTo(new[] { 3, 2, 1 }));
+        }
+
+        [Test]
+        public void ConcurrentStackRoundTripsWithTheSameTop()
+        {
+            var stack = new ConcurrentStack<int>();
+            stack.Push(1);
+            stack.Push(2);
+            stack.Push(3);                                          // top is 3
+            string json = JsonConvert.Serialize(stack);
+            Assert.That(json, Is.EqualTo("[3,2,1]"));
+            var back = JsonConvert.Deserialize<ConcurrentStack<int>>(json);
+            Assert.That(back.ToArray(), Is.EqualTo(new[] { 3, 2, 1 }));
+            int top;
+            Assert.That(back.TryPop(out top), Is.True);
+            Assert.That(top, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void ConcurrentQueueKeepsItsOrder()
+        {
+            var back = JsonConvert.Deserialize<ConcurrentQueue<string>>("[\"a\",\"b\",\"c\"]");
+            Assert.That(back.ToArray(), Is.EqualTo(new[] { "a", "b", "c" }));
+            string first;
+            Assert.That(back.TryDequeue(out first), Is.True);
+            Assert.That(first, Is.EqualTo("a"));
+        }
+
+        [Test]
+        public void ConcurrentBagKeepsItsElements()
+        {
+            var back = JsonConvert.Deserialize<ConcurrentBag<int>>("[1,2,2,3]");
+            Assert.That(back.OrderBy(n => n), Is.EqualTo(new[] { 1, 2, 2, 3 }));
+        }
+
+        [Test]
+        public void ReadOnlyCollectionRoundTripsAndIsReadOnly()
+        {
+            var original = new ReadOnlyCollection<string>(new List<string> { "x", "y" });
+            var back = JsonConvert.Deserialize<ReadOnlyCollection<string>>(JsonConvert.Serialize(original));
+            Assert.That(back, Is.EqualTo(new[] { "x", "y" }));
+            Assert.That(((System.Collections.Generic.IList<string>)back).IsReadOnly, Is.True);
+        }
+
+        [Test]
+        public void EmptyAndNullCollections()
+        {
+            Assert.That(JsonConvert.Deserialize<Queue<int>>("[]"), Is.Empty);
+            Assert.That(JsonConvert.Deserialize<Stack<int>>("[]"), Is.Empty);
+            Assert.That(JsonConvert.Deserialize<ReadOnlyCollection<int>>("[]"), Is.Empty);
+            Assert.That(JsonConvert.Deserialize<ConcurrentQueue<int>>("[]"), Is.Empty);
+            Assert.That(JsonConvert.Deserialize<Queue<int>>("null"), Is.Null);
+            Assert.That(JsonConvert.Deserialize<Stack<int>>("null"), Is.Null);
+            Assert.That(JsonConvert.Deserialize<ReadOnlyCollection<int>>("null"), Is.Null);
+        }
+
+        [Test]
+        public void NestedCollections()
+        {
+            var queues = JsonConvert.Deserialize<List<Queue<int>>>("[[1,2],[3]]");
+            Assert.That(queues.Select(q => q.Count), Is.EqualTo(new[] { 2, 1 }));
+            Assert.That(queues[0].Dequeue(), Is.EqualTo(1));
+
+            var map = JsonConvert.Deserialize<Dictionary<string, Stack<int>>>("{\"a\":[2,1]}");
+            Assert.That(map["a"].Pop(), Is.EqualTo(2));
+
+            var stackOfQueues = JsonConvert.Deserialize<Stack<Queue<int>>>("[[1],[2]]");
+            Assert.That(stackOfQueues.Pop().Peek(), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ObjectPropertiesKeepTheirTypesAndOrder()
+        {
+            var model = JsonConvert.Deserialize<AdditionalTypesModel>(
+                "{\"Waiting\":[5,6],\"History\":[\"newest\",\"oldest\"],\"Names\":[\"n1\",\"n2\"]}");
+            Assert.That(model.Waiting.Dequeue(), Is.EqualTo(5));
+            Assert.That(model.History.Pop(), Is.EqualTo("newest"));
+            Assert.That(model.Names, Is.EqualTo(new[] { "n1", "n2" }));
+
+            model = JsonConvert.Deserialize<AdditionalTypesModel>("{\"Waiting\":null,\"History\":null,\"Names\":null}");
+            Assert.That(model.Waiting, Is.Null);
+            Assert.That(model.History, Is.Null);
+            Assert.That(model.Names, Is.Null);
+        }
+
+        [Test]
+        public void ModelRoundTripKeepsTheStackTop()
+        {
+            var history = new Stack<string>();
+            history.Push("first");
+            history.Push("second");
+            var model = new AdditionalTypesModel { History = history };
+            var back = JsonConvert.Deserialize<AdditionalTypesModel>(JsonConvert.Serialize(model));
+            Assert.That(back.History.Peek(), Is.EqualTo("second"));
+        }
+
+        [TestCase("{}")]
+        [TestCase("1")]
+        [TestCase("\"a\"")]
+        public void NonArrayJsonIsATypeMismatch(string json)
+        {
+            Assert.That(() => JsonConvert.Deserialize<Queue<int>>(json), Throws.InstanceOf<JsonDeserializationException>());
+            Assert.That(() => JsonConvert.Deserialize<Stack<int>>(json), Throws.InstanceOf<JsonDeserializationException>());
+            Assert.That(() => JsonConvert.Deserialize<ReadOnlyCollection<int>>(json), Throws.InstanceOf<JsonDeserializationException>());
+            Assert.That(() => JsonConvert.Deserialize<ConcurrentBag<int>>(json), Throws.InstanceOf<JsonDeserializationException>());
+        }
+
+        [Test]
+        public void ElementErrorsAreReportedAsDeserializationErrors()
+        {
+            Assert.That(() => JsonConvert.Deserialize<Queue<int>>("[1,\"x\"]"), Throws.InstanceOf<JsonDeserializationException>());
+            Assert.That(() => JsonConvert.Deserialize<ReadOnlyCollection<int>>("[1,\"x\"]"), Throws.InstanceOf<JsonDeserializationException>());
+        }
+
+        [Test]
+        public void SubclassesAreStillNotConstructed()
+        {
+            Assert.That(() => JsonConvert.Deserialize<MyQueue>("[1]"), Throws.InstanceOf<JsonDeserializationException>());
+        }
+
+        public class MyQueue : Queue<int>
+        {
+            public MyQueue(int capacity) : base(capacity) { }
         }
     }
 }

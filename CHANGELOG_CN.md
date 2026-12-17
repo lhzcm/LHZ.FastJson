@@ -6,6 +6,10 @@
 
 ## 未发布
 
+### 新增功能
+
+- `Queue<T>`、`Stack<T>`、`ReadOnlyCollection<T>`、`ConcurrentQueue<T>`、`ConcurrentStack<T>` 和 `ConcurrentBag<T>` 可以从 JSON 数组反序列化。它们没有无参构造函数或没有 `Add`，所以改为从序列创建。栈从栈顶开始写，也从栈顶开始读（数组第一个元素成为栈顶），所以 `Stack<T>` 和 `ConcurrentStack<T>` 序列化再反序列化后顺序不变。这些类型的子类仍不支持。
+
 ## 3.0.3 - 2026-12-14
 
 此版本新增对 `sbyte`、`DateTimeOffset`、`TimeSpan` 和集合类型的支持，并修复带转义序列的属性名、非有限数字和枚举的问题。

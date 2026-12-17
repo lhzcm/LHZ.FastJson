@@ -6,6 +6,10 @@ This document records important changes to LHZ.FastJson.
 
 ## Unreleased
 
+### Features
+
+- `Queue<T>`, `Stack<T>`, `ReadOnlyCollection<T>`, `ConcurrentQueue<T>`, `ConcurrentStack<T>` and `ConcurrentBag<T>` can be deserialized from a JSON array. They are created from a sequence, because they have no default constructor or no `Add`. A stack is written from its top and read back the same way (the first array element becomes the top), so serializing and deserializing a `Stack<T>` or `ConcurrentStack<T>` keeps the order. Subclasses of these types are still not supported.
+
 ## 3.0.3 - 2026-12-14
 
 This release adds `sbyte`, `DateTimeOffset`, `TimeSpan` and set collections, and fixes property names with escape sequences, non-finite numbers and enums.
