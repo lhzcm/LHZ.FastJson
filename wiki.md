@@ -496,11 +496,11 @@ Console.WriteLine(str.ToJsonString()); // "hello world"
 
 ```csharp
 var num = JsonConvert.Deserialize(@"123") as JsonNumber;
-Console.WriteLine(num.NumberType);    // Long
-Console.WriteLine(num.Value);         // 123
+Console.WriteLine(num.Value);                                   // 123
+Console.WriteLine(num.ToInt64(CultureInfo.InvariantCulture));   // 123
 
 var dec = JsonConvert.Deserialize(@"3.14") as JsonNumber;
-Console.WriteLine(dec.NumberType);    // Double
+Console.WriteLine(dec.ToDouble(CultureInfo.InvariantCulture));  // 3.14
 ```
 
 ### `JsonBoolean` — JSON 布尔
