@@ -6,6 +6,10 @@
 
 ## 未发布
 
+## 3.1.0 - 2026-12-29
+
+此版本支持读取 `Queue<T>`、`Stack<T>`、`ReadOnlyCollection<T>` 和并发集合，让无类型解析器与类型化反序列化共用同一个读取器，并移除了 `NumberType`。
+
 ### 不兼容变更
 
 - 移除了 `NumberType` 枚举和 `JsonNumber.NumberType` 属性。无类型解析器此前会根据数字的文本猜测 `Long` 或 `Double`；现在数字保留为文本，读取时再转换成所请求的类型。请改用 `JsonNumber.Value` 或它的 `IConvertible` 方法（`ToInt64`、`ToDouble` 等）。

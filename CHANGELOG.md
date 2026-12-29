@@ -6,6 +6,10 @@ This document records important changes to LHZ.FastJson.
 
 ## Unreleased
 
+## 3.1.0 - 2026-12-29
+
+This release reads `Queue<T>`, `Stack<T>`, `ReadOnlyCollection<T>` and the concurrent collections, makes the untyped parser share the reader of typed deserialization, and removes `NumberType`.
+
 ### Breaking changes
 
 - Removed the `NumberType` enum and the `JsonNumber.NumberType` property. The untyped parser used to guess `Long` or `Double` from the text of a number; a number is now kept as text and converted to the type that is asked for. Read it with `JsonNumber.Value` or its `IConvertible` methods (`ToInt64`, `ToDouble`, ...) instead.
