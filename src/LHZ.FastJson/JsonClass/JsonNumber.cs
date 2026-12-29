@@ -11,10 +11,6 @@ namespace LHZ.FastJson.JsonClass
     public class JsonNumber: JsonObject, IConvertible
     {
         protected IConvertible _value; 
-        /// <summary>
-        /// Number type
-        /// </summary>
-        public NumberType NumberType { get; }
         ///<inheritdoc/>
         public override object Value => _value;
         /// <summary>
@@ -22,7 +18,6 @@ namespace LHZ.FastJson.JsonClass
         /// </summary>
         public JsonNumber(long value)
         {
-            this.NumberType = NumberType.Long;
             _value = value;
         }
         /// <summary>
@@ -30,7 +25,6 @@ namespace LHZ.FastJson.JsonClass
         /// </summary>
         public JsonNumber(ulong value)
         {
-            this.NumberType = NumberType.Long;
             _value = value;
         }
         /// <summary>
@@ -38,12 +32,10 @@ namespace LHZ.FastJson.JsonClass
         /// </summary>
         public JsonNumber(double value)
         {
-            this.NumberType = NumberType.Double;
             _value = value;
         }
-        internal JsonNumber(Internal.StringView value, NumberType numberType)
+        internal JsonNumber(Internal.StringView value)
         {
-            this.NumberType = numberType;
             _value = value;
         }
         /// <inheritdoc/>

@@ -6,9 +6,17 @@ This document records important changes to LHZ.FastJson.
 
 ## Unreleased
 
+### Breaking changes
+
+- Removed the `NumberType` enum and the `JsonNumber.NumberType` property. The untyped parser used to guess `Long` or `Double` from the text of a number; a number is now kept as text and converted to the type that is asked for. Read it with `JsonNumber.Value` or its `IConvertible` methods (`ToInt64`, `ToDouble`, ...) instead.
+
 ### Features
 
 - `Queue<T>`, `Stack<T>`, `ReadOnlyCollection<T>`, `ConcurrentQueue<T>`, `ConcurrentStack<T>` and `ConcurrentBag<T>` can be deserialized from a JSON array. They are created from a sequence, because they have no default constructor or no `Add`. A stack is written from its top and read back the same way (the first array element becomes the top), so serializing and deserializing a `Stack<T>` or `ConcurrentStack<T>` keeps the order. Subclasses of these types are still not supported.
+
+### Improvements
+
+- The untyped parser (`JsonReader`, `JsonConvert.Deserialize(string)`) now reads with the same reader as typed deserialization (`JsonDirectReader`), so the two share one implementation of the JSON grammar (comments, whitespace, escapes, numbers, nesting depth). About 400 lines of separate pointer-based parsing code are gone.
 
 ## 3.0.3 - 2026-12-14
 

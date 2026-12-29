@@ -49,13 +49,11 @@ namespace LHZ.FastJson.UnitTest
             reader = new JsonReader(str);
             ClassicAssert.AreEqual(str, reader.JsonRead().Value.ToString());
             ClassicAssert.AreEqual(JsonType.Number, reader.JsonRead().Type);
-            ClassicAssert.AreEqual(NumberType.Long, ((JsonNumber)reader.JsonRead()).NumberType);
 
             str = "1.235";
             reader = new JsonReader(str);
             ClassicAssert.AreEqual(str, reader.JsonRead().Value.ToString());
             ClassicAssert.AreEqual(JsonType.Number, reader.JsonRead().Type);
-            ClassicAssert.AreEqual(NumberType.Double, ((JsonNumber)reader.JsonRead()).NumberType);
 
             str = "{}";
             reader = new JsonReader(str);
@@ -164,7 +162,6 @@ namespace LHZ.FastJson.UnitTest
         {
             var result = (JsonNumber)new JsonReader("1e10").JsonRead();
             ClassicAssert.AreEqual(JsonType.Number, result.Type);
-            ClassicAssert.AreEqual(NumberType.Double, result.NumberType);
 
             result = (JsonNumber)new JsonReader("-2.5E-3").JsonRead();
             ClassicAssert.AreEqual(JsonType.Number, result.Type);
@@ -178,11 +175,9 @@ namespace LHZ.FastJson.UnitTest
         {
             var result = (JsonNumber)new JsonReader("-42").JsonRead();
             ClassicAssert.AreEqual(JsonType.Number, result.Type);
-            ClassicAssert.AreEqual(NumberType.Long, result.NumberType);
 
             result = (JsonNumber)new JsonReader("-3.14").JsonRead();
             ClassicAssert.AreEqual(JsonType.Number, result.Type);
-            ClassicAssert.AreEqual(NumberType.Double, result.NumberType);
         }
 
         /// <summary>

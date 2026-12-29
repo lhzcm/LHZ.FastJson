@@ -6,9 +6,17 @@
 
 ## 未发布
 
+### 不兼容变更
+
+- 移除了 `NumberType` 枚举和 `JsonNumber.NumberType` 属性。无类型解析器此前会根据数字的文本猜测 `Long` 或 `Double`；现在数字保留为文本，读取时再转换成所请求的类型。请改用 `JsonNumber.Value` 或它的 `IConvertible` 方法（`ToInt64`、`ToDouble` 等）。
+
 ### 新增功能
 
 - `Queue<T>`、`Stack<T>`、`ReadOnlyCollection<T>`、`ConcurrentQueue<T>`、`ConcurrentStack<T>` 和 `ConcurrentBag<T>` 可以从 JSON 数组反序列化。它们没有无参构造函数或没有 `Add`，所以改为从序列创建。栈从栈顶开始写，也从栈顶开始读（数组第一个元素成为栈顶），所以 `Stack<T>` 和 `ConcurrentStack<T>` 序列化再反序列化后顺序不变。这些类型的子类仍不支持。
+
+### 改进
+
+- 无类型解析器（`JsonReader`、`JsonConvert.Deserialize(string)`）现在使用与类型化反序列化相同的读取器（`JsonDirectReader`），两者共用同一份 JSON 语法实现（注释、空白、转义、数字、嵌套深度）。原来独立的约 400 行基于指针的解析代码已删除。
 
 ## 3.0.3 - 2026-12-14
 

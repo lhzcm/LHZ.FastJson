@@ -37,6 +37,24 @@ namespace LHZ.FastJson
             SkipWhitespace();
         }
         /// <summary>
+        /// Initializes a new instance of the JsonDirectReader class with the specified string and options,startPosition.
+        /// </summary>
+        /// <param name="content">The string to read.</param>
+        /// <param name="options">The options (null uses the defaults).</param>
+        /// <param name="startPosition">The string start read position</param>
+        internal JsonDirectReader(string content, JsonConvertOptions options, int startPosition)
+        {
+            Options = JsonConvertOptions.Resolve(options);
+            if(string.IsNullOrEmpty(content))
+            {
+                throw JsonExceptions.EmptyInput(nameof(content));
+            }
+            Content =  content;
+            Length = content.Length;
+            Position = startPosition;
+            SkipWhitespace();
+        }
+        /// <summary>
         /// Gets the content of the string being read.
         /// </summary>
         public string Content { get; private set; }

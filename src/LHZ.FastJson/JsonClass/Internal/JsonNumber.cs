@@ -11,7 +11,7 @@ namespace LHZ.FastJson.JsonClass.Internal
     internal sealed class JsonNumber: JsonClass.JsonNumber
     {
         private int _position;
-        internal JsonNumber(StringView value, NumberType numberType, int position) : base(value, numberType)
+        internal JsonNumber(StringView value,int position) : base(value)
         {
             _position = position;
         }

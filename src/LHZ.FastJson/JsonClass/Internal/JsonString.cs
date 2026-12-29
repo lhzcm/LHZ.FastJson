@@ -13,71 +13,10 @@ namespace LHZ.FastJson.JsonClass.Internal
     internal sealed class JsonString : JsonClass.JsonString
     {
         private int _position;
-        private int _realLength;
         internal override int Position => _position;
-        internal JsonString(StringView value, int realLength) : base(value)
+        internal JsonString(StringView value, int position) : base(value)
         {
-            this._position = value.Offset;
-            this._realLength = realLength;
-        }
-        /// <inheritdoc/>
-        public override StringBuilder ToStringBuilder(StringBuilder stringBuilder = null)
-        {
-            if (stringBuilder == null)
-            {
-                stringBuilder = new StringBuilder();
-            }
-            stringBuilder.Append('\"');
-            _value.AppendToStringBuilder(stringBuilder);
-            stringBuilder.Append('\"');
-            return stringBuilder;
-        }
-        ///<inheritdoc/>
-        public override object Value
-        {
-            get
-            {
-                if (_realLength == _value.Length)
-                {
-                    return _value.ToString();
-                }
-                char[] chars = new char[_realLength];
-                int charsIndex = 0, valueIndex = _value.Offset;
-                while (valueIndex < _value.Offset + _value.Length) 
-                {
-                    char curChar = _value.SourceString[valueIndex++];
-                    if (curChar == '\\')
-                    {
-                        switch (_value.SourceString[valueIndex++])
-                        {
-                            case '"': curChar = '\"'; break;
-                            case '\\': curChar = '\\'; break;
-                            case '/': curChar = '/'; break;
-                            case 'b': curChar = '\b'; break;
-                            case 'f': curChar = '\f'; break;
-                            case 'n': curChar = '\n'; break;
-                            case 'r': curChar = '\r'; break;
-                            case 't': curChar = '\t'; break;
-                            case 'u': 
-                                {
-                                    int value = 0;
-                                    for (int i = 0; i < 4; i++)
-                                    {
-                                        var uchar = _value.SourceString[valueIndex++];
-                                        if (!TryHexToInt(uchar, out int hexValue))
-                                        {
-                                            throw JsonExceptions.InvalidUnicodeEscape((valueIndex - 1));
-                                        }
-                                        value = (value << 4) + hexValue;
-                                    }
-                                    curChar = (char)value;
-                                }; break;
-                        }
-                    }
-                    chars[charsIndex++] = curChar;
-                }
-                return new String(chars);
-            }
+            this._position = position;
         }
         /// <summary>
         /// Convert hexadecimal character to integer
