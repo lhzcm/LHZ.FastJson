@@ -6,6 +6,10 @@ This document records important changes to LHZ.FastJson.
 
 ## Unreleased
 
+### Added
+
+- JSONPath queries (RFC 9535): `PathQuery(path)` on `JsonObject` and `IJsonObject` selects nodes of a parsed tree, with wildcards, descendant segments, slices, filters and the functions `length`, `count`, `match`, `search` and `value`. An invalid query throws the new `JsonPathException`. See the README for the limitations of `match` / `search`.
+
 ## 3.1.0 - 2026-12-29
 
 This release reads `Queue<T>`, `Stack<T>`, `ReadOnlyCollection<T>` and the concurrent collections, makes the untyped parser share the reader of typed deserialization, and removes `NumberType`.

@@ -65,6 +65,17 @@ namespace LHZ.FastJson.JsonClass
             }
         }
         /// <summary>
+        /// Select nodes with a JSONPath query (RFC 9535). '$' is this node.
+        /// </summary>
+        /// <param name="path">JSONPath query, for example <c>$.store.book[?@.price&lt;10].title</c></param>
+        /// <returns>The selected nodes of the tree in the order defined by RFC 9535; empty when nothing matches</returns>
+        /// <exception cref="ArgumentNullException">Thrown when path is null</exception>
+        /// <exception cref="Exceptions.JsonPathException">Thrown when the query is not well-formed or not well-typed</exception>
+        public IList<IJsonObject> PathQuery(string path)
+        {
+            return JsonPath.JsonPathQuery.Select(this, path);
+        }
+        /// <summary>
         /// Convert object to JSON string
         /// </summary>
         /// <returns>String</returns>

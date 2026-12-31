@@ -388,5 +388,53 @@ namespace LHZ.FastJson.Exceptions
                 $"The value not allow {nameof(float.NaN)}/Infinity", type);
         }
         #endregion
+
+        #region JSONPath queries (JsonPathException)
+
+        private static JsonPathException Path(int position, string problem)
+        {
+            return new JsonPathException(position, "Invalid JSONPath query: " + problem + At(position));
+        }
+
+        /// <summary>
+        /// Something else than <paramref name="expected"/> (or the end of the query) is at the position.
+        /// </summary>
+        public static JsonPathException PathExpected(string path, int position, string expected)
+        {
+            string found = position < path.Length ? "found " + Quote(path[position]) : "reached the end of the query";
+            return Path(position, "expected " + expected + " but " + found);
+        }
+
+        public static JsonPathException PathNumberOutOfRange(int position)
+        {
+            return Path(position, "an index or slice value must be within -(2^53-1) and 2^53-1");
+        }
+
+        public static JsonPathException PathInvalidString(int position)
+        {
+            return Path(position, "invalid character or escape sequence in a string");
+        }
+
+        public static JsonPathException PathNestedTooDeep(int position, int maxDepth)
+        {
+            return Path(position, "the maximum nesting depth of " + maxDepth.ToString(CultureInfo.InvariantCulture) + " was exceeded");
+        }
+
+        public static JsonPathException PathUnknownFunction(int position, string name)
+        {
+            return Path(position, "unknown function '" + name + "'");
+        }
+
+        public static JsonPathException PathNotComparable(int position)
+        {
+            return Path(position, "only literals, singular queries and functions returning a value can be compared");
+        }
+
+        public static JsonPathException PathNotTestable(int position, string function)
+        {
+            return Path(position, "the result of the function '" + function + "' must be compared");
+        }
+
+        #endregion
     }
 }
