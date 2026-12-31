@@ -16,4 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\LHZ.FastJson\LHZ.FastJson.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="JsonPathCompliance\cts.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -6,6 +6,10 @@
 
 ## 未发布
 
+### 新增功能
+
+- JSONPath 查询（RFC 9535）：`JsonObject` 和 `IJsonObject` 上的 `PathQuery(path)` 可从解析后的树中选取节点，支持通配符、后代段、切片、过滤器以及 `length`、`count`、`match`、`search`、`value` 函数。查询不合法时抛出新的 `JsonPathException`。`match` / `search` 的限制见 README。
+
 ## 3.1.0 - 2026-12-29
 
 此版本支持读取 `Queue<T>`、`Stack<T>`、`ReadOnlyCollection<T>` 和并发集合，让无类型解析器与类型化反序列化共用同一个读取器，并移除了 `NumberType`。

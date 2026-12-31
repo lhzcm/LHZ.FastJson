@@ -161,6 +161,49 @@ if (!isJson)
 | `true` / `false` | `JsonBoolean` | `bool` |
 | `null` | `JsonNull` | `null` |
 
+### JSONPath 查询
+
+`PathQuery(path)` 用 [JSONPath（RFC 9535）](https://www.rfc-editor.org/rfc/rfc9535) 查询解析后的树。它是 `JsonObject` 的方法，也是 `IJsonObject` 的扩展方法。
+
+``` csharp
+using System.Linq;
+using LHZ.FastJson;
+
+string json = @"{""books"":[
+    {""title"":""A"",""category"":""fiction"",""price"":8},
+    {""title"":""B"",""category"":""reference"",""price"":12}]}";
+
+IJsonObject root = JsonConvert.Deserialize(json);
+
+// 所有匹配结果：树中节点的列表
+foreach (IJsonObject title in root.PathQuery("$.books[?@.price < 10].title"))
+{
+    Console.WriteLine(title.Value);                 // A
+}
+
+// 取单个值（无匹配时为 null）
+IJsonObject price = root.PathQuery("$.books[-1].price").FirstOrDefault();   // 12
+
+// 函数：length、count、value、match、search
+var fiction = root.PathQuery("$..[?match(@.category, 'fic.*')]");           // 书 "A"
+```
+
+| 语法 | 含义 |
+|------|------|
+| `$` | 调用 `PathQuery` 的节点；每个查询都以它开头 |
+| `.name`、`['name']` | 对象的成员 |
+| `[0]`、`[-1]` | 数组元素（负数从末尾算起） |
+| `[start:end:step]` | 数组切片 |
+| `.*`、`[*]` | 所有成员或元素 |
+| `..name`、`..*`、`..[0]` | 在节点及其所有后代中查找 |
+| `[0,2]`、`['a','b']` | 多个选择器 |
+| `[?@.price < 10 && @.isbn]` | 过滤器；`@` 是被测试的元素 |
+
+- 结果不会是 null：无匹配时为空列表。匹配到的 JSON `null` 是 `JsonNull` 节点。
+- 查询不合法时抛出 `JsonPathException`，`Position` 是查询字符串中的下标。
+- `match` 和 `search` 使用 [I-Regexp（RFC 9485）](https://www.rfc-editor.org/rfc/rfc9485) 模式，不合法的模式不匹配任何内容。字符类和 `\p{..}` 不处理基本多文种平面以外的字符。.NET Framework 4.5 及以上，单次匹配超过 1 秒会抛出 `RegexMatchTimeoutException`。
+- 不提供规范化路径（Normalized Path，RFC 9535 2.7）。
+
 ### JSON 注释支持
 
 LHZ.FastJson 支持 JavaScript 风格的 JSON 注释（从 3.0.2 版本开始）：

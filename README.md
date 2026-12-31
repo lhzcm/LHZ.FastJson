@@ -172,6 +172,49 @@ if (!isJson)
 | `true` / `false` | `JsonBoolean` | `bool` |
 | `null` | `JsonNull` | `null` |
 
+### JSONPath Queries
+
+`PathQuery(path)` selects nodes of a parsed tree with a [JSONPath (RFC 9535)](https://www.rfc-editor.org/rfc/rfc9535) query. It is a method of `JsonObject` and an extension method of `IJsonObject`.
+
+``` csharp
+using System.Linq;
+using LHZ.FastJson;
+
+string json = @"{""books"":[
+    {""title"":""A"",""category"":""fiction"",""price"":8},
+    {""title"":""B"",""category"":""reference"",""price"":12}]}";
+
+IJsonObject root = JsonConvert.Deserialize(json);
+
+// All matches, as a list of nodes of the tree
+foreach (IJsonObject title in root.PathQuery("$.books[?@.price < 10].title"))
+{
+    Console.WriteLine(title.Value);                 // A
+}
+
+// A single value (null when nothing matches)
+IJsonObject price = root.PathQuery("$.books[-1].price").FirstOrDefault();   // 12
+
+// Functions: length, count, value, match, search
+var fiction = root.PathQuery("$..[?match(@.category, 'fic.*')]");           // the book "A"
+```
+
+| Syntax | Meaning |
+|--------|---------|
+| `$` | The node `PathQuery` is called on; every query starts with it |
+| `.name`, `['name']` | Member of an object |
+| `[0]`, `[-1]` | Element of an array (negative indexes count from the end) |
+| `[start:end:step]` | Array slice |
+| `.*`, `[*]` | All members or elements |
+| `..name`, `..*`, `..[0]` | Search the node and all of its descendants |
+| `[0,2]`, `['a','b']` | Several selectors |
+| `[?@.price < 10 && @.isbn]` | Filter; `@` is the element being tested |
+
+- The result is never null: it is empty when nothing matches. A matched JSON `null` is a `JsonNull` node.
+- An invalid query throws `JsonPathException`; its `Position` is the index in the query.
+- `match` and `search` take [I-Regexp (RFC 9485)](https://www.rfc-editor.org/rfc/rfc9485) patterns; an invalid pattern matches nothing. Character classes and `\p{..}` do not handle characters outside the Basic Multilingual Plane. On .NET Framework 4.5 and later, a match that takes more than one second throws `RegexMatchTimeoutException`.
+- Normalized paths (RFC 9535 2.7) are not provided.
+
 ### JSON Comments Support
 
 LHZ.FastJson supports JavaScript-style comments in JSON (since version 3.0.2):
