@@ -463,4 +463,75 @@ namespace LHZ.FastJson.UnitTest
             AssertEveryPrefixIsRejected<object[]>("[1,'a',null,[true],{'k':1}]");
         }
     }
+
+    /// <summary>
+    /// 无类型解析器（JsonConvert.Deserialize(string)、JsonReader）会检查值之后是否还有多余字符，
+    /// 末尾的空白不能算作多余字符（例如读文件得到的 JSON 通常以换行结尾）。
+    /// </summary>
+    public class UntypedTrailingWhitespaceTests
+    {
+        private static readonly string[] Roots =
+        {
+            "{}", "{'a':1}", "[]", "[1]", "'x'", "'a\\nb'", "1", "-1.5e3", "true", "false", "null",
+        };
+
+        private static readonly string[] Whitespaces = { " ", "\t", "\n", "\r\n", "  \n\t " };
+
+        [Test]
+        public void TrailingWhitespaceIsAccepted(
+            [ValueSource(nameof(Roots))] string root, [ValueSource(nameof(Whitespaces))] string ws)
+        {
+            string json = root.Replace('\'', '"');
+            string expected = JsonConvert.Deserialize(json).ToString();
+
+            Assert.That(JsonConvert.Deserialize(json + ws).ToString(), Is.EqualTo(expected));
+            Assert.That(JsonConvert.Deserialize(ws + json + ws).ToString(), Is.EqualTo(expected));
+            Assert.That(JsonReader.IsJsonString(json + ws, out _), Is.True);
+        }
+
+        [Test]
+        public void IndentedDocumentEndingWithNewLineIsAccepted()
+        {
+            var root = JsonConvert.Deserialize("{\r\n  \"a\": [\r\n    1,\r\n    2\r\n  ]\r\n}\r\n");
+
+            Assert.That(root["a"].ToString(), Is.EqualTo("[1,2]"));
+        }
+
+        /// <summary>
+        /// 跳过末尾空白之后，多余的内容仍然要被拒绝。
+        /// </summary>
+        [TestCase("1 2")]
+        [TestCase("1\n2\n")]
+        [TestCase("[1] ]")]
+        [TestCase("{} {}")]
+        [TestCase("true x")]
+        [TestCase("null ,")]
+        [TestCase("'a' 'b'")]
+        public void ContentAfterTheWhitespaceIsStillRejected(string json)
+        {
+            Assert.That(() => JsonConvert.Deserialize(json.Replace('\'', '"')), Throws.InstanceOf<JsonReadException>());
+        }
+
+        /// <summary>
+        /// 以空白结尾的未完成输入要抛出 JsonReadException，不能泄漏 IndexOutOfRangeException。
+        /// </summary>
+        [TestCase("   ")]
+        [TestCase("[ ")]
+        [TestCase("[1 ")]
+        [TestCase("[1, ")]
+        [TestCase("['a', ")]
+        [TestCase("[true, ")]
+        [TestCase("{ ")]
+        [TestCase("{'a' ")]
+        [TestCase("{'a': ")]
+        [TestCase("{'a':1 ")]
+        [TestCase("{'a':1, ")]
+        [TestCase("'a ")]
+        [TestCase("tru ")]
+        [TestCase("- ")]
+        public void IncompleteInputEndingInWhitespaceIsRejected(string json)
+        {
+            Assert.That(() => JsonConvert.Deserialize(json.Replace('\'', '"')), Throws.InstanceOf<JsonReadException>());
+        }
+    }
 }
