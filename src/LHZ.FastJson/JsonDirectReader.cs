@@ -155,9 +155,13 @@ namespace LHZ.FastJson
             if(Position >= Length)
                 return;
             var curChar = Content[Position];
-            while ((curChar == ' ' || curChar == '\r' || curChar == '\n' || curChar == '\t') && Position < (Length - 1))
+            while (curChar == ' ' || curChar == '\r' || curChar == '\n' || curChar == '\t')
             {
-                curChar = Content[++Position];
+                if(++Position == Length)
+                {
+                    break;
+                }
+                curChar = Content[Position];
             }
         }
         /// <summary>
@@ -171,9 +175,13 @@ namespace LHZ.FastJson
             if(Position >= Length)
                 return;
             var curChar = Content[Position];
-            while ((curChar == ' ' || curChar == '\r' || curChar == '\n' || curChar == '\t') && Position < (Length - 1))
+            while (curChar == ' ' || curChar == '\r' || curChar == '\n' || curChar == '\t')
             {
-                curChar = Content[++Position];
+                if(++Position == Length)
+                {
+                    break;
+                }
+                curChar = Content[Position];
             }
         }
         /// <summary>
